@@ -178,5 +178,48 @@ class DemoDataSeeder extends Seeder
             'body' => 'Cảm ơn bạn, mình sẽ thêm phần lịch nấu theo ngày.',
             'client_token' => (string) Str::uuid(),
         ]);
+
+        $this->seedShowcases($author, $second);
+    }
+
+    private function seedShowcases(User $author, User $second): void
+    {
+        if (\App\Models\Showcase::query()->exists()) {
+            return;
+        }
+
+        $items = [
+            [
+                'author_id' => $author->id,
+                'title' => 'Sổ tay dinh dưỡng sinh viên — bản web',
+                'slug' => 'so-tay-dinh-duong-sinh-vien-ban-web',
+                'description' => 'Bản web của sổ tay dinh dưỡng: chọn ngân sách theo tuần, nhận thực đơn 7 ngày kèm danh sách đi chợ, và mẹo bảo quản thực phẩm trong tủ lạnh nhỏ của phòng trọ. Hiện hỗ trợ đầy đủ trên điện thoại.',
+                'platform' => 'web',
+                'url' => 'https://example.com/so-tay-dinh-duong',
+                'days_ago' => 2,
+            ],
+            [
+                'author_id' => $second->id,
+                'title' => 'Chợ đồ cũ cho sinh viên — ứng dụng di động',
+                'slug' => 'cho-do-cu-cho-sinh-vien-ung-dung-di-dong',
+                'description' => 'Ứng dụng đăng bán và tìm mua đồ cũ trong ký túc xá: sách, quạt, nồi cơm điện… Mọi bài đăng có ảnh chụp rõ ràng và vị trí khu trọ để giao dịch nhanh gọn, an toàn hơn.',
+                'platform' => 'mobile',
+                'url' => 'https://example.com/cho-do-cu',
+                'days_ago' => 1,
+            ],
+        ];
+
+        foreach ($items as $item) {
+            \App\Models\Showcase::create([
+                'author_id' => $item['author_id'],
+                'title' => $item['title'],
+                'slug' => $item['slug'],
+                'description' => $item['description'],
+                'platform' => $item['platform'],
+                'url' => $item['url'],
+                'state' => 'published',
+                'published_at' => now()->subDays($item['days_ago']),
+            ]);
+        }
     }
 }

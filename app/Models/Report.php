@@ -13,6 +13,7 @@ class Report extends Model
         'reporter_id',
         'idea_id',
         'comment_id',
+        'showcase_id',
         'reason',
         'note',
         'status',
@@ -37,6 +38,11 @@ class Report extends Model
     public function comment(): BelongsTo
     {
         return $this->belongsTo(Comment::class);
+    }
+
+    public function showcase(): BelongsTo
+    {
+        return $this->belongsTo(Showcase::class);
     }
 
     public function handler(): BelongsTo

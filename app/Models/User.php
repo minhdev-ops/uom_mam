@@ -60,6 +60,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $this->hasMany(Report::class, 'reporter_id');
     }
 
+    public function showcases(): HasMany
+    {
+        return $this->hasMany(Showcase::class, 'author_id');
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === UserRole::Admin;

@@ -19,6 +19,7 @@ class ReportController extends Controller
         $data = $request->validate([
             'idea_id' => ['nullable', 'integer', 'exists:ideas,id'],
             'comment_id' => ['nullable', 'integer', 'exists:comments,id'],
+            'showcase_id' => ['nullable', 'integer', 'exists:showcases,id'],
             'reason' => ['required', 'string', 'max:50'],
             'note' => ['nullable', 'string', 'max:1000'],
         ], [

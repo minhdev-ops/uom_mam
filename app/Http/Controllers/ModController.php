@@ -29,13 +29,42 @@ class ModController extends Controller
         return view('mod.index', [
             'reports' => Report::query()
                 ->where('status', 'open')
-                ->with(['reporter', 'idea.author', 'comment.user', 'comment.idea'])
+                ->with(['reporter', 'idea.author', 'comment.user', 'comment.idea', 'showcase.author'])
                 ->latest('created_at')
                 ->limit(50)
                 ->get(),
             'hiddenIdeas' => Idea::query()->where('state', 'hidden')->latest('updated_at')->limit(50)->get(),
+            'hiddenShowcases' => \App\Models\Showcase::query()->where('state', 'hidden')->with('author')->latest('updated_at')->limit(50)->get(),
             'bannedUsers' => User::query()->whereNotNull('banned_at')->latest('banned_at')->limit(50)->get(),
         ]);
+    }
+
+    public function hideShowcase(Request $request, \App\Models\Showcase $showcase, \App\Actions\Moderation\HideShowcase $action): RedirectResponse
+    {
+        abort_unless(Gate::allows('moderate', \App\Models\Showcase::class), 403);
+        $reason = $this->reason($request);
+
+        try {
+            $action($showcase, $request->user(), $reason);
+        } catch (DomainException $e) {
+            return back()->withErrors(['reason' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'Đã ẩn sản phẩm trưng bày.');
+    }
+
+    public function restoreShowcase(Request $request, \App\Models\Showcase $showcase, \App\Actions\Moderation\RestoreShowcase $action): RedirectResponse
+    {
+        abort_unless(Gate::allows('moderate', \App\Models\Showcase::class), 403);
+        $reason = $this->reason($request);
+
+        try {
+            $action($showcase, $request->user(), $reason);
+        } catch (DomainException $e) {
+            return back()->withErrors(['reason' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'Đã khôi phục sản phẩm trưng bày.');
     }
 
     public function hideIdea(Request $request, Idea $idea, HideIdea $action): RedirectResponse

@@ -7,6 +7,7 @@ use App\Http\Controllers\IdeaController;
 use App\Http\Controllers\ModController;
 use App\Http\Controllers\PhoneVerificationController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ShowcaseController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\VoteController;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +20,10 @@ Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap')
 
 Route::get('/i/{ideaSlug}', [IdeaController::class, 'show'])->name('ideas.show');
 Route::get('/i/{ideaSlug}/tree', [IdeaController::class, 'tree'])->name('ideas.tree');
+
+Route::get('/trung-bay', [ShowcaseController::class, 'index'])->name('showcases.index');
+Route::get('/trung-bay/tao', [ShowcaseController::class, 'create'])->middleware(['auth', 'verified', 'phone.verified'])->name('showcases.create');
+Route::get('/trung-bay/{idSlug}', [ShowcaseController::class, 'show'])->name('showcases.show');
 
 Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
     Route::get('/phone/verify', [PhoneVerificationController::class, 'notice'])->withoutMiddleware('phone.verified')->name('phone.notice');
@@ -46,6 +51,11 @@ Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
     Route::post('/comments/{comment}/resolve', [CommentController::class, 'resolve'])->name('comments.resolve');
 
     Route::post('/reports', [ReportController::class, 'store'])->name('reports.store');
+
+    Route::post('/trung-bay', [ShowcaseController::class, 'store'])->name('showcases.store');
+    Route::get('/trung-bay/{showcase}/sua', [ShowcaseController::class, 'edit'])->name('showcases.edit');
+    Route::patch('/trung-bay/{showcase}', [ShowcaseController::class, 'update'])->name('showcases.update');
+    Route::delete('/trung-bay/{showcase}', [ShowcaseController::class, 'destroy'])->name('showcases.destroy');
 });
 
 Route::middleware(['auth'])->prefix('mod')->name('mod.')->group(function () {
@@ -55,6 +65,8 @@ Route::middleware(['auth'])->prefix('mod')->name('mod.')->group(function () {
     Route::post('/ideas/{idea}/duplicate', [ModController::class, 'markDuplicate'])->name('ideas.duplicate');
     Route::post('/ideas/{idea}/lock', [ModController::class, 'toggleLock'])->name('ideas.lock');
     Route::post('/comments/{comment}/hide', [ModController::class, 'hideComment'])->name('comments.hide');
+    Route::post('/showcases/{showcase}/hide', [ModController::class, 'hideShowcase'])->name('showcases.hide');
+    Route::post('/showcases/{showcase}/restore', [ModController::class, 'restoreShowcase'])->name('showcases.restore');
     Route::post('/users/{user}/ban', [ModController::class, 'banUser'])->name('users.ban');
     Route::post('/users/{user}/unban', [ModController::class, 'unbanUser'])->name('users.unban');
     Route::post('/reports/{report}/resolve', [ModController::class, 'resolveReport'])->name('reports.resolve');

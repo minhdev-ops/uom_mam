@@ -31,7 +31,7 @@
                     @if ($report->idea)
                         <p class="mt-2 text-sm">
                             <span class="text-ink-faint">Bài:</span>
-                            <a class="uom-link font-semibold" href="{{ $report->idea->url() }}">{{ $report->idea->title }}</a>
+                            <a class="uom-link font-semibold" href="{{ $report->idea->pageUrl() }}">{{ $report->idea->title }}</a>
                             <span class="text-xs text-ink-faint">— {{ $report->idea->state->label() }}</span>
                         </p>
                     @endif
@@ -39,10 +39,18 @@
                     @if ($report->comment)
                         <div class="mt-2 rounded-2xl bg-paper-2 p-3 text-sm text-ink-soft">
                             <p class="text-xs text-ink-faint">Bình luận của {{ $report->comment->user?->displayName() }} ở bài
-                                <a class="uom-link" href="{{ $report->comment->idea?->url() }}">{{ $report->comment->idea?->title }}</a>:
+                                <a class="uom-link" href="{{ $report->comment->idea?->pageUrl() }}">{{ $report->comment->idea?->title }}</a>:
                             </p>
                             <p class="mt-1">{{ \Illuminate\Support\Str::limit($report->comment->body, 240) }}</p>
                         </div>
+                    @endif
+
+                    @if ($report->showcase)
+                        <p class="mt-2 text-sm">
+                            <span class="text-ink-faint">Sản phẩm trưng bày:</span>
+                            <a class="uom-link font-semibold" href="{{ $report->showcase->pageUrl() }}">{{ $report->showcase->title }}</a>
+                            <span class="text-xs text-ink-faint">— {{ $report->showcase->isHidden() ? 'Đang ẩn' : 'Đang hiện' }}</span>
+                        </p>
                     @endif
 
                     @if ($report->note)
@@ -82,6 +90,17 @@
                                 </form>
                             </details>
                         @endif
+
+                        @if ($report->showcase && ! $report->showcase->isHidden())
+                            <details class="w-full">
+                                <summary class="mt-1 cursor-pointer text-sm text-coral-700">Ẩn sản phẩm trưng bày này…</summary>
+                                <form method="POST" action="{{ route('mod.showcases.hide', $report->showcase) }}" class="mt-2 flex flex-wrap items-end gap-2">
+                                    @csrf
+                                    <input name="reason" required minlength="5" maxlength="255" placeholder="Lý do ẩn sản phẩm (bắt buộc)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
+                                    <x-ui.button type="submit" variant="danger" size="sm">Ẩn sản phẩm</x-ui.button>
+                                </form>
+                            </details>
+                        @endif
                     </div>
                 </article>
             @empty
@@ -94,7 +113,7 @@
 
             @forelse ($hiddenIdeas as $hiddenIdea)
                 <article class="mb-3 rounded-3xl border border-line bg-white p-4 shadow-soft">
-                    <a class="uom-link font-semibold" href="{{ $hiddenIdea->url() }}">{{ $hiddenIdea->title }}</a>
+                    <a class="uom-link font-semibold" href="{{ $hiddenIdea->pageUrl() }}">{{ $hiddenIdea->title }}</a>
                     <p class="text-xs text-ink-faint">của {{ $hiddenIdea->author?->displayName() }}</p>
 
                     <div class="mt-3 flex flex-wrap items-start gap-3">
@@ -114,6 +133,24 @@
                 </article>
             @empty
                 <x-ui.empty-state icon="🍃" title="Không có bài nào đang ẩn" />
+            @endforelse
+        </section>
+
+        <section aria-labelledby="hidden-showcase-title">
+            <h2 id="hidden-showcase-title" class="mb-3 text-base font-bold text-ink">🎨 Sản phẩm trưng bày đang ẩn <span class="text-ink-faint">({{ $hiddenShowcases->count() }})</span></h2>
+
+            @forelse ($hiddenShowcases as $hiddenShowcase)
+                <article class="mb-3 rounded-3xl border border-line bg-white p-4 shadow-soft">
+                    <a class="uom-link font-semibold" href="{{ $hiddenShowcase->pageUrl() }}">{{ $hiddenShowcase->title }}</a>
+                    <p class="text-xs text-ink-faint">của {{ $hiddenShowcase->author?->displayName() }}</p>
+                    <form method="POST" action="{{ route('mod.showcases.restore', $hiddenShowcase) }}" class="mt-3 flex flex-wrap items-end gap-2">
+                        @csrf
+                        <input name="reason" required minlength="5" maxlength="255" placeholder="Lý do khôi phục (bắt buộc)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
+                        <x-ui.button type="submit" variant="sprout" size="sm">Khôi phục</x-ui.button>
+                    </form>
+                </article>
+            @empty
+                <x-ui.empty-state icon="🍃" title="Không có sản phẩm trưng bày nào đang ẩn" />
             @endforelse
         </section>
 

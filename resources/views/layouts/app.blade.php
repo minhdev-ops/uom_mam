@@ -39,6 +39,7 @@
 
             <nav aria-label="Điều hướng chính" class="ml-auto flex items-center gap-1 sm:gap-2">
                 <a href="{{ route('feed') }}" class="hidden rounded-xl px-3 py-2 text-sm font-medium text-ink-soft hover:bg-coral-50 hover:text-ink sm:inline-flex">Khám phá</a>
+                <a href="{{ route('showcases.index') }}" class="hidden rounded-xl px-3 py-2 text-sm font-medium text-ink-soft hover:bg-coral-50 hover:text-ink sm:inline-flex">Trưng bày</a>
 
                 @auth
                     <a href="{{ route('ideas.create') }}" class="inline-flex min-h-10 items-center gap-1.5 rounded-2xl bg-coral-500 px-3.5 py-2 text-sm font-semibold text-white shadow-soft transition hover:bg-coral-600 active:scale-[0.98]">

@@ -23,9 +23,11 @@ class ModerationService
     {
         $ideaId = isset($data['idea_id']) ? (int) $data['idea_id'] : null;
         $commentId = isset($data['comment_id']) ? (int) $data['comment_id'] : null;
+        $showcaseId = isset($data['showcase_id']) ? (int) $data['showcase_id'] : null;
 
-        if (($ideaId === null) === ($commentId === null)) {
-            throw new DomainException('Báo cáo cần đúng một đích: bài viết hoặc bình luận.');
+        $targets = array_filter([$ideaId, $commentId, $showcaseId], fn ($id) => $id !== null);
+        if (count($targets) !== 1) {
+            throw new DomainException('Báo cáo cần đúng một đích: bài viết, bình luận hoặc sản phẩm trưng bày.');
         }
 
         $reason = trim((string) ($data['reason'] ?? ''));
@@ -38,6 +40,7 @@ class ModerationService
                 'reporter_id' => $reporter->id,
                 'idea_id' => $ideaId,
                 'comment_id' => $commentId,
+                'showcase_id' => $showcaseId,
                 'reason' => mb_substr($reason, 0, 50),
                 'note' => isset($data['note']) ? mb_substr(trim((string) $data['note']), 0, 1000) : null,
                 'status' => 'open',
