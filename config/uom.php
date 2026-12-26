@@ -10,5 +10,6 @@ return [
     'pay_tab_days' => 30,
     'max_tree_nodes' => 200,
     'require_phone_otp' => (bool) env('REQUIRE_PHONE_OTP', false),
+    'phone_otp_log_code' => (bool) env('PHONE_OTP_LOG_CODE', true),
     'notify_on_comment' => (bool) env('UOM_NOTIFY_ON_COMMENT', true),
 ];

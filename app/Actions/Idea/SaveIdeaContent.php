@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Actions\Idea;
+
+use App\Enums\IdeaState;
+use App\Exceptions\DomainException;
+use App\Exceptions\LockConflictException;
+use App\Models\Idea;
+use App\Models\User;
+use App\Services\ContentNormalizer;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class SaveIdeaContent
+{
+    public function __construct(private readonly ContentNormalizer $normalizer) {}
+
+    /**
+     * BR-1.3: lưu kèm lock_version; lệch thì ném LockConflictException (409).
+     * Không cho sửa nội dung sau khi xuất bản nếu là staff (BR-A2) — chỉ chủ bài.
+     */
+    public function __invoke(Idea $idea, User $user, array $data, ?int $expectedLockVersion = null): Idea
+    {
+        if ($idea->author_id !== $user->id) {
+            throw new DomainException('Chỉ chủ bài mới được sửa ý tưởng này.');
+        }
+
+        if ($idea->state === IdeaState::Hidden || $idea->state === IdeaState::Deleted) {
+            throw new DomainException('Bài đang bị ẩn hoặc đã xoá nên không sửa được.');
+        }
+
+        $lockVersion = $expectedLockVersion ?? $idea->lock_version;
+
+        return DB::transaction(function () use ($idea, $data, $lockVersion) {
+            $fresh = Idea::query()->whereKey($idea->id)->lockForUpdate()->firstOrFail();
+
+            if ($fresh->lock_version !== $lockVersion) {
+                throw new LockConflictException($fresh->lock_version);
+            }
+
+            $payload = [
+                'title' => isset($data['title']) ? trim((string) $data['title']) : $fresh->title,
+                'problem' => isset($data['problem']) ? trim((string) $data['problem']) : $fresh->problem,
+                'solution' => isset($data['solution']) ? trim((string) $data['solution']) : $fresh->solution,
+                'audience' => isset($data['audience']) ? trim((string) $data['audience']) : $fresh->audience,
+                'product_url' => array_key_exists('product_url', $data) ? ($data['product_url'] ?: null) : $fresh->product_url,
+            ];
+
+            $normalized = $this->normalizer->normalize($payload);
+
+            $updated = DB::table('ideas')
+                ->where('id', $fresh->id)
+                ->where('lock_version', $lockVersion)
+                ->update([
+                    'title' => $payload['title'],
+                    'problem' => $payload['problem'],
+                    'solution' => $payload['solution'],
+                    'audience' => $payload['audience'],
+                    'product_url' => $payload['product_url'],
+                    'slug' => $normalized['slug'] ?: $fresh->slug,
+                    'content_hash' => $normalized['content_hash'],
+                    'search_text' => $normalized['search_text'],
+                    'lock_version' => $lockVersion + 1,
+                    'updated_at' => now(),
+                ]);
+
+            if ($updated === 0) {
+                throw new LockConflictException($fresh->lock_version);
+            }
+
+            if (isset($data['tag_ids']) && is_array($data['tag_ids'])) {
+                $fresh->tags()->sync(array_slice(array_map('intval', $data['tag_ids']), 0, 3));
+            }
+
+            return $fresh->refresh();
+        });
+    }
+}

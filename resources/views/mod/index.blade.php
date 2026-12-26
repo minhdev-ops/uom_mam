@@ -1,0 +1,138 @@
+@extends('layouts.app')
+
+@section('title', 'Kiểm duyệt — Ươm')
+
+@push('head')
+    <meta name="robots" content="noindex">
+@endpush
+
+@section('content')
+    <div class="mx-auto max-w-4xl space-y-8">
+        <header>
+            <p class="text-xs font-semibold uppercase tracking-wide text-coral-700">🛡️ Khu vực kiểm duyệt</p>
+            <h1 class="mt-1 text-2xl font-bold text-ink">Hàng đợi kiểm duyệt</h1>
+            <p class="mt-1 text-sm text-ink-soft">
+                Mọi thao tác ẩn, khôi phục, khoá tài khoản đều ghi vào nhật ký kèm lý do.
+                <a class="uom-link" href="/admin">Mở trang quản trị đầy đủ →</a>
+            </p>
+        </header>
+
+        <section aria-labelledby="reports-title">
+            <h2 id="reports-title" class="mb-3 text-base font-bold text-ink">🚩 Báo cáo chờ xử lý <span class="text-ink-faint">({{ $reports->count() }})</span></h2>
+
+            @forelse ($reports as $report)
+                <article class="mb-3 rounded-3xl border border-line bg-white p-4 shadow-soft">
+                    <div class="flex flex-wrap items-center gap-2 text-xs text-ink-faint">
+                        <x-ui.badge color="coral">{{ $report->reason }}</x-ui.badge>
+                        <span>bởi {{ $report->reporter?->displayName() ?? 'Ẩn danh' }}</span>
+                        <time class="ml-auto" datetime="{{ $report->created_at?->toIso8601String() }}">{{ $report->created_at?->diffForHumans(short: true) }}</time>
+                    </div>
+
+                    @if ($report->idea)
+                        <p class="mt-2 text-sm">
+                            <span class="text-ink-faint">Bài:</span>
+                            <a class="uom-link font-semibold" href="{{ $report->idea->url() }}">{{ $report->idea->title }}</a>
+                            <span class="text-xs text-ink-faint">— {{ $report->idea->state->label() }}</span>
+                        </p>
+                    @endif
+
+                    @if ($report->comment)
+                        <div class="mt-2 rounded-2xl bg-paper-2 p-3 text-sm text-ink-soft">
+                            <p class="text-xs text-ink-faint">Bình luận của {{ $report->comment->user?->displayName() }} ở bài
+                                <a class="uom-link" href="{{ $report->comment->idea?->url() }}">{{ $report->comment->idea?->title }}</a>:
+                            </p>
+                            <p class="mt-1">{{ \Illuminate\Support\Str::limit($report->comment->body, 240) }}</p>
+                        </div>
+                    @endif
+
+                    @if ($report->note)
+                        <p class="mt-2 text-xs text-ink-soft">Ghi chú: {{ $report->note }}</p>
+                    @endif
+
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <form method="POST" action="{{ route('mod.reports.resolve', $report) }}">
+                            @csrf
+                            <input type="hidden" name="status" value="resolved">
+                            <x-ui.button type="submit" variant="sprout" size="sm">✓ Đã xử lý</x-ui.button>
+                        </form>
+                        <form method="POST" action="{{ route('mod.reports.resolve', $report) }}">
+                            @csrf
+                            <input type="hidden" name="status" value="dismissed">
+                            <x-ui.button type="submit" variant="secondary" size="sm">Bỏ qua</x-ui.button>
+                        </form>
+
+                        @if ($report->idea && $report->idea->state === \App\Enums\IdeaState::Published)
+                            <details class="w-full">
+                                <summary class="mt-1 cursor-pointer text-sm text-coral-700">Ẩn bài này…</summary>
+                                <form method="POST" action="{{ route('mod.ideas.hide', $report->idea) }}" class="mt-2 flex flex-wrap items-end gap-2">
+                                    @csrf
+                                    <input name="reason" required minlength="5" maxlength="255" placeholder="Lý do ẩn bài (bắt buộc)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
+                                    <x-ui.button type="submit" variant="danger" size="sm">Ẩn bài</x-ui.button>
+                                </form>
+                            </details>
+                        @endif
+
+                        @if ($report->comment && $report->comment->hidden_at === null)
+                            <details class="w-full">
+                                <summary class="mt-1 cursor-pointer text-sm text-coral-700">Ẩn bình luận này…</summary>
+                                <form method="POST" action="{{ route('mod.comments.hide', $report->comment) }}" class="mt-2 flex flex-wrap items-end gap-2">
+                                    @csrf
+                                    <input name="reason" required minlength="5" maxlength="255" placeholder="Lý do ẩn bình luận (bắt buộc)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
+                                    <x-ui.button type="submit" variant="danger" size="sm">Ẩn bình luận</x-ui.button>
+                                </form>
+                            </details>
+                        @endif
+                    </div>
+                </article>
+            @empty
+                <x-ui.empty-state icon="🎉" title="Không còn báo cáo nào" description="Hàng đợi đang trống. Cảm ơn bạn đã giữ vườn ý tưởng sạch sẽ!" />
+            @endforelse
+        </section>
+
+        <section aria-labelledby="hidden-title">
+            <h2 id="hidden-title" class="mb-3 text-base font-bold text-ink">🙈 Bài đang ẩn <span class="text-ink-faint">({{ $hiddenIdeas->count() }})</span></h2>
+
+            @forelse ($hiddenIdeas as $hiddenIdea)
+                <article class="mb-3 rounded-3xl border border-line bg-white p-4 shadow-soft">
+                    <a class="uom-link font-semibold" href="{{ $hiddenIdea->url() }}">{{ $hiddenIdea->title }}</a>
+                    <p class="text-xs text-ink-faint">của {{ $hiddenIdea->author?->displayName() }}</p>
+
+                    <div class="mt-3 flex flex-wrap items-start gap-3">
+                        <form method="POST" action="{{ route('mod.ideas.restore', $hiddenIdea) }}" class="flex flex-wrap items-end gap-2">
+                            @csrf
+                            <input name="reason" required minlength="5" maxlength="255" placeholder="Lý do khôi phục (bắt buộc)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
+                            <x-ui.button type="submit" variant="sprout" size="sm">Khôi phục</x-ui.button>
+                        </form>
+
+                        <form method="POST" action="{{ route('mod.ideas.duplicate', $hiddenIdea) }}" class="flex flex-wrap items-end gap-2">
+                            @csrf
+                            <input name="duplicate_of_id" type="number" min="1" required placeholder="ID bài gốc" class="w-28 rounded-xl border border-line px-3 py-2 text-sm">
+                            <input name="reason" maxlength="255" placeholder="Lý do (không bắt buộc)" class="w-40 rounded-xl border border-line px-3 py-2 text-sm">
+                            <x-ui.button type="submit" variant="secondary" size="sm">Gắn trùng</x-ui.button>
+                        </form>
+                    </div>
+                </article>
+            @empty
+                <x-ui.empty-state icon="🍃" title="Không có bài nào đang ẩn" />
+            @endforelse
+        </section>
+
+        <section aria-labelledby="banned-title">
+            <h2 id="banned-title" class="mb-3 text-base font-bold text-ink">🚫 Tài khoản bị khoá <span class="text-ink-faint">({{ $bannedUsers->count() }})</span></h2>
+
+            @forelse ($bannedUsers as $bannedUser)
+                <article class="mb-3 rounded-3xl border border-line bg-white p-4 shadow-soft">
+                    <p class="font-semibold text-ink">{{ $bannedUser->displayName() }} <span class="text-xs font-normal text-ink-faint">{{ $bannedUser->email }}</span></p>
+                    <p class="text-xs text-ink-faint">khoá lúc {{ $bannedUser->banned_at?->format('d/m/Y H:i') }}</p>
+                    <form method="POST" action="{{ route('mod.users.unban', $bannedUser) }}" class="mt-3 flex flex-wrap items-end gap-2">
+                        @csrf
+                        <input name="reason" maxlength="255" placeholder="Lý do mở khoá (không bắt buộc)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
+                        <x-ui.button type="submit" variant="sprout" size="sm">Mở khoá</x-ui.button>
+                    </form>
+                </article>
+            @empty
+                <x-ui.empty-state icon="🕊️" title="Không có tài khoản nào bị khoá" />
+            @endforelse
+        </section>
+    </div>
+@endsection

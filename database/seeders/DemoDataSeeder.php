@@ -12,6 +12,7 @@ use App\Models\Tag;
 use App\Models\User;
 use App\Models\Vote;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class DemoDataSeeder extends Seeder
@@ -24,6 +25,7 @@ class DemoDataSeeder extends Seeder
 
         $author = User::where('email', 'member@uom.test')->firstOrFail();
         $second = User::where('email', 'member2@uom.test')->firstOrFail();
+        $moderator = User::where('email', 'mod@uom.test')->firstOrFail();
         $tags = Tag::orderBy('id')->get();
 
         $seeds = [
@@ -85,14 +87,25 @@ class DemoDataSeeder extends Seeder
 
             foreach ($seed['votes'] as $criterion => $voters) {
                 foreach ($voters as $voter) {
+                    $userId = $voter === 1 ? $second->id : $moderator->id;
+                    if ($userId === $idea->author_id) {
+                        continue;
+                    }
                     Vote::create([
                         'idea_id' => $idea->id,
-                        'user_id' => $voter === 1 ? $second->id : $author->id,
+                        'user_id' => $userId,
                         'criterion' => $criterion,
                         'content_version' => 1,
                     ]);
                 }
             }
+
+            $idea->forceFill([
+                'need_count' => DB::table('votes')->where('idea_id', $idea->id)->where('criterion', 'need')->count(),
+                'feasible_count' => DB::table('votes')->where('idea_id', $idea->id)->where('criterion', 'feasible')->count(),
+                'pay_count' => DB::table('votes')->where('idea_id', $idea->id)->where('criterion', 'pay')->count(),
+                'comment_count' => 2,
+            ])->save();
 
             $root = Comment::create([
                 'idea_id' => $idea->id,
@@ -137,6 +150,7 @@ class DemoDataSeeder extends Seeder
             'audience' => $child->audience,
         ]);
 
+        // child pub
         IdeaFork::create([
             'child_idea_id' => $child->id,
             'parent_idea_id' => $parent->id,
@@ -146,6 +160,23 @@ class DemoDataSeeder extends Seeder
             'depth' => 1,
             'change_summary' => 'Thêm danh sách mua sắm theo tuần, chế độ chia sẻ với bạn cùng phòng và gợi ý món từ nguyên liệu còn thừa.',
             'published_at' => $child->published_at,
+        ]);
+
+        $parent->forceFill(['fork_count' => 1])->save();
+        $child->forceFill(['comment_count' => 2])->save();
+        Comment::create([
+            'idea_id' => $child->id,
+            'user_id' => $author->id,
+            'type' => 'suggestion',
+            'body' => 'Hay quá! Mình góp ý thêm phần gợi ý nấu ăn theo từng ngày trong tuần.',
+            'client_token' => (string) Str::uuid(),
+        ]);
+        Comment::create([
+            'idea_id' => $child->id,
+            'user_id' => $second->id,
+            'parent_id' => Comment::where('idea_id', $child->id)->value('id'),
+            'body' => 'Cảm ơn bạn, mình sẽ thêm phần lịch nấu theo ngày.',
+            'client_token' => (string) Str::uuid(),
         ]);
     }
 }

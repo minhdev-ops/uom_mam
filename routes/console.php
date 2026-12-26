@@ -1,8 +1,13 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
+use App\Services\HotScoreService;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+Artisan::command('uom:recompute-hot', function (HotScoreService $hot) {
+    $count = $hot->recompute();
+    $this->info("Đã tính lại hot_score cho {$count} ý tưởng.");
+})->purpose('Tính lại hot_score cho các ý tưởng đã xuất bản');
+
+Schedule::command('uom:recompute-hot')->everyTenMinutes()->withoutOverlapping();
+Schedule::command('uom:recount-votes')->hourly()->withoutOverlapping();

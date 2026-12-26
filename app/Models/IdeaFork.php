@@ -18,6 +18,8 @@ class IdeaFork extends Model
 
     public $incrementing = false;
 
+    protected $keyType = 'int';
+
     protected $fillable = [
         'child_idea_id',
         'parent_idea_id',

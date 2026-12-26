@@ -86,6 +86,11 @@ class Idea extends Model
         return $this->comments()->whereNull('parent_id');
     }
 
+    public function visibleRootComments(): HasMany
+    {
+        return $this->rootComments()->whereNull('hidden_at')->whereNull('deleted_at');
+    }
+
     public function fork(): HasOne
     {
         return $this->hasOne(IdeaFork::class, 'child_idea_id');
@@ -128,7 +133,12 @@ class Idea extends Model
 
     public function url(): string
     {
-        return route('ideas.show', [$this->public_id, $this->slug ?: 'y-tuong']);
+        return route('ideas.show', $this->public_id.'-'.($this->slug ?: 'y-tuong'));
+    }
+
+    public function treeUrl(): string
+    {
+        return route('ideas.tree', $this->public_id.'-'.($this->slug ?: 'y-tuong'));
     }
 
     public function excerpt(int $length = 160): string

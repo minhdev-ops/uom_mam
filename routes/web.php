@@ -1,7 +1,63 @@
 <?php
 
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\FeedController;
+use App\Http\Controllers\ForkController;
+use App\Http\Controllers\IdeaController;
+use App\Http\Controllers\ModController;
+use App\Http\Controllers\PhoneVerificationController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\VoteController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::get('/', [FeedController::class, 'index'])->name('feed');
+
+Route::get('/health', fn () => response()->json(['status' => 'ok']))->name('health');
+
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+
+Route::get('/i/{ideaSlug}', [IdeaController::class, 'show'])->name('ideas.show');
+Route::get('/i/{ideaSlug}/tree', [IdeaController::class, 'tree'])->name('ideas.tree');
+
+Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
+    Route::get('/phone/verify', [PhoneVerificationController::class, 'notice'])->withoutMiddleware('phone.verified')->name('phone.notice');
+    Route::post('/phone/send', [PhoneVerificationController::class, 'send'])->withoutMiddleware('phone.verified')->name('phone.send');
+    Route::post('/phone/verify', [PhoneVerificationController::class, 'verify'])->withoutMiddleware('phone.verified')->name('phone.verify');
+
+    Route::get('/ideas/create', [IdeaController::class, 'create'])->name('ideas.create');
+    Route::post('/ideas', [IdeaController::class, 'store'])->name('ideas.store');
+    Route::get('/ideas/{idea}/edit', [IdeaController::class, 'edit'])->name('ideas.edit');
+    Route::patch('/ideas/{idea}', [IdeaController::class, 'update'])->name('ideas.update');
+    Route::post('/ideas/{idea}/publish', [IdeaController::class, 'publish'])->name('ideas.publish');
+    Route::patch('/ideas/{idea}/progress', [IdeaController::class, 'progress'])->name('ideas.progress');
+    Route::delete('/ideas/{idea}', [IdeaController::class, 'destroy'])->name('ideas.destroy');
+
+    Route::post('/ideas/{idea}/forks', [ForkController::class, 'store'])->name('ideas.forks.store');
+    Route::get('/forks/{idea}/edit', [ForkController::class, 'edit'])->name('forks.edit');
+    Route::post('/forks/{idea}/publish', [ForkController::class, 'publish'])->name('forks.publish');
+
+    Route::put('/ideas/{idea}/votes/{criterion}', [VoteController::class, 'store'])->name('votes.store');
+    Route::delete('/ideas/{idea}/votes/{criterion}', [VoteController::class, 'destroy'])->name('votes.destroy');
+
+    Route::post('/ideas/{idea}/comments', [CommentController::class, 'store'])->name('comments.store');
+    Route::patch('/comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+    Route::post('/comments/{comment}/resolve', [CommentController::class, 'resolve'])->name('comments.resolve');
+
+    Route::post('/reports', [ReportController::class, 'store'])->name('reports.store');
 });
+
+Route::middleware(['auth'])->prefix('mod')->name('mod.')->group(function () {
+    Route::get('/', [ModController::class, 'index'])->name('index');
+    Route::post('/ideas/{idea}/hide', [ModController::class, 'hideIdea'])->name('ideas.hide');
+    Route::post('/ideas/{idea}/restore', [ModController::class, 'restoreIdea'])->name('ideas.restore');
+    Route::post('/ideas/{idea}/duplicate', [ModController::class, 'markDuplicate'])->name('ideas.duplicate');
+    Route::post('/ideas/{idea}/lock', [ModController::class, 'toggleLock'])->name('ideas.lock');
+    Route::post('/comments/{comment}/hide', [ModController::class, 'hideComment'])->name('comments.hide');
+    Route::post('/users/{user}/ban', [ModController::class, 'banUser'])->name('users.ban');
+    Route::post('/users/{user}/unban', [ModController::class, 'unbanUser'])->name('users.unban');
+    Route::post('/reports/{report}/resolve', [ModController::class, 'resolveReport'])->name('reports.resolve');
+});
+
+require __DIR__.'/auth.php';
