@@ -39,11 +39,15 @@ class ProfileController extends Controller
             return back()->withInput()->withErrors(['username' => 'Tên đăng nhập này đã có người dùng. Chọn tên khác nhé.']);
         }
 
-        $user->update([
-            'name' => trim($data['name']),
-            'username' => $data['username'],
-            'bio' => $data['bio'] ?? null,
-        ]);
+        try {
+            $user->update([
+                'name' => trim($data['name']),
+                'username' => $data['username'],
+                'bio' => $data['bio'] ?? null,
+            ]);
+        } catch (\Illuminate\Database\QueryException) {
+            return back()->withInput()->withErrors(['username' => 'Tên đăng nhập này đã có người dùng. Chọn tên khác nhé.']);
+        }
 
         return redirect()->route('profile.edit')->with('status', 'Đã cập nhật hồ sơ của bạn.');
     }

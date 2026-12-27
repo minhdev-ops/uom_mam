@@ -13,7 +13,7 @@
     --color-paper-2: #fffdf9;
     --color-ink: #3d2c2e;
     --color-ink-soft: #6b5b5e;
-    --color-ink-faint: #9a8b8e;
+    --color-ink-faint: #746467;
     --color-line: #f0e2d8;
 
     --color-coral-50: #fff1ec;
@@ -140,6 +140,19 @@
     @media (prefers-reduced-motion: no-preference) {
         .uom-float {
             animation: uom-float 7s ease-in-out infinite;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+
+        [class*="hover:-translate"], [class*="active:scale"] {
+            transform: none !important;
         }
     }
 

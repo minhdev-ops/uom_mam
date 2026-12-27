@@ -25,11 +25,19 @@ class RejectIdea
         }
 
         DB::transaction(function () use ($idea, $actor, $reason) {
-            DB::table('ideas')->where('id', $idea->id)->update([
-                'state' => IdeaState::Draft->value,
-                'published_at' => null,
-                'updated_at' => now(),
-            ]);
+            $updated = DB::table('ideas')
+                ->where('id', $idea->id)
+                ->where('state', IdeaState::Pending->value)
+                ->update([
+                    'state' => IdeaState::Draft->value,
+                    'published_at' => null,
+                    'updated_at' => now(),
+                ]);
+
+            if ($updated === 0) {
+                throw new DomainException('Bài không còn ở trạng thái chờ duyệt.');
+            }
+
             DB::table('idea_forks')
                 ->where('child_idea_id', $idea->id)
                 ->update(['change_summary' => null]);

@@ -36,6 +36,11 @@ class RegisterController extends Controller
             return back()->withInput()->withErrors(['email' => 'Đăng ký không hợp lệ.']);
         }
 
+        $request->merge([
+            'username' => \Illuminate\Support\Str::lower(trim((string) $request->input('username'))),
+            'email' => \Illuminate\Support\Str::lower(trim((string) $request->input('email'))),
+        ]);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:60'],
             'username' => ['required', 'string', 'min:3', 'max:30', 'regex:/^[a-z0-9_]+$/', 'unique:users,username'],
@@ -54,13 +59,17 @@ class RegisterController extends Controller
 
         RateLimiter::hit($key, 3600);
 
-        $user = User::create([
-            'name' => $data['name'],
-            'username' => Str::lower($data['username']),
-            'email' => Str::lower($data['email']),
-            'password' => Hash::make($data['password']),
-            'terms_accepted_at' => null,
-        ]);
+        try {
+            $user = User::create([
+                'name' => $data['name'],
+                'username' => $data['username'],
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+                'terms_accepted_at' => null,
+            ]);
+        } catch (\Illuminate\Database\QueryException) {
+            return back()->withInput()->withErrors(['email' => 'Email hoặc tên đăng nhập vừa có người dùng. Chọn giá trị khác nhé.']);
+        }
 
         event(new Registered($user));
 

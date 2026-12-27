@@ -46,7 +46,7 @@
                             <summary class="cursor-pointer text-sm text-coral-700">Trả về nháp cho tác giả sửa…</summary>
                             <form method="POST" action="{{ route('mod.ideas.reject', $pendingIdea) }}" class="mt-2 flex flex-wrap items-end gap-2">
                                 @csrf
-                                <input name="reason" required minlength="5" maxlength="255" placeholder="Lý do trả bài (bắt buộc, tác giả sẽ thấy)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
+                                <input name="reason" aria-label="Lý do kiểm duyệt" required minlength="5" maxlength="255" placeholder="Lý do trả bài (bắt buộc, tác giả sẽ thấy)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
                                 <x-ui.button type="submit" variant="secondary" size="sm">Trả về nháp</x-ui.button>
                             </form>
                         </details>
@@ -114,7 +114,7 @@
                                 <summary class="mt-1 cursor-pointer text-sm text-coral-700">Ẩn bài này…</summary>
                                 <form method="POST" action="{{ route('mod.ideas.hide', $report->idea) }}" class="mt-2 flex flex-wrap items-end gap-2">
                                     @csrf
-                                    <input name="reason" required minlength="5" maxlength="255" placeholder="Lý do ẩn bài (bắt buộc)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
+                                    <input name="reason" aria-label="Lý do kiểm duyệt" required minlength="5" maxlength="255" placeholder="Lý do ẩn bài (bắt buộc)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
                                     <x-ui.button type="submit" variant="danger" size="sm">Ẩn bài</x-ui.button>
                                 </form>
                             </details>
@@ -125,7 +125,7 @@
                                 <summary class="mt-1 cursor-pointer text-sm text-coral-700">Ẩn bình luận này…</summary>
                                 <form method="POST" action="{{ route('mod.comments.hide', $report->comment) }}" class="mt-2 flex flex-wrap items-end gap-2">
                                     @csrf
-                                    <input name="reason" required minlength="5" maxlength="255" placeholder="Lý do ẩn bình luận (bắt buộc)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
+                                    <input name="reason" aria-label="Lý do kiểm duyệt" required minlength="5" maxlength="255" placeholder="Lý do ẩn bình luận (bắt buộc)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
                                     <x-ui.button type="submit" variant="danger" size="sm">Ẩn bình luận</x-ui.button>
                                 </form>
                             </details>
@@ -136,7 +136,7 @@
                                 <summary class="mt-1 cursor-pointer text-sm text-coral-700">Ẩn sản phẩm trưng bày này…</summary>
                                 <form method="POST" action="{{ route('mod.showcases.hide', $report->showcase) }}" class="mt-2 flex flex-wrap items-end gap-2">
                                     @csrf
-                                    <input name="reason" required minlength="5" maxlength="255" placeholder="Lý do ẩn sản phẩm (bắt buộc)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
+                                    <input name="reason" aria-label="Lý do kiểm duyệt" required minlength="5" maxlength="255" placeholder="Lý do ẩn sản phẩm (bắt buộc)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
                                     <x-ui.button type="submit" variant="danger" size="sm">Ẩn sản phẩm</x-ui.button>
                                 </form>
                             </details>
@@ -159,14 +159,14 @@
                     <div class="mt-3 flex flex-wrap items-start gap-3">
                         <form method="POST" action="{{ route('mod.ideas.restore', $hiddenIdea) }}" class="flex flex-wrap items-end gap-2">
                             @csrf
-                            <input name="reason" required minlength="5" maxlength="255" placeholder="Lý do khôi phục (bắt buộc)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
+                            <input name="reason" aria-label="Lý do kiểm duyệt" required minlength="5" maxlength="255" placeholder="Lý do khôi phục (bắt buộc)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
                             <x-ui.button type="submit" variant="sprout" size="sm">Khôi phục</x-ui.button>
                         </form>
 
                         <form method="POST" action="{{ route('mod.ideas.duplicate', $hiddenIdea) }}" class="flex flex-wrap items-end gap-2">
                             @csrf
                             <input name="duplicate_of_id" type="number" min="1" required placeholder="ID bài gốc" class="w-28 rounded-xl border border-line px-3 py-2 text-sm">
-                            <input name="reason" maxlength="255" placeholder="Lý do (không bắt buộc)" class="w-40 rounded-xl border border-line px-3 py-2 text-sm">
+                            <input name="reason" aria-label="Lý do (không bắt buộc)" maxlength="255" placeholder="Lý do (không bắt buộc)" class="w-40 rounded-xl border border-line px-3 py-2 text-sm">
                             <x-ui.button type="submit" variant="secondary" size="sm">Gắn trùng</x-ui.button>
                         </form>
                     </div>
@@ -185,7 +185,7 @@
                     <p class="text-xs text-ink-faint">của {{ $hiddenShowcase->author?->displayName() }}</p>
                     <form method="POST" action="{{ route('mod.showcases.restore', $hiddenShowcase) }}" class="mt-3 flex flex-wrap items-end gap-2">
                         @csrf
-                        <input name="reason" required minlength="5" maxlength="255" placeholder="Lý do khôi phục (bắt buộc)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
+                        <input name="reason" aria-label="Lý do kiểm duyệt" required minlength="5" maxlength="255" placeholder="Lý do khôi phục (bắt buộc)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
                         <x-ui.button type="submit" variant="sprout" size="sm">Khôi phục</x-ui.button>
                     </form>
                 </article>
@@ -203,7 +203,7 @@
                     <p class="text-xs text-ink-faint">khoá lúc {{ $bannedUser->banned_at?->format('d/m/Y H:i') }}</p>
                     <form method="POST" action="{{ route('mod.users.unban', $bannedUser) }}" class="mt-3 flex flex-wrap items-end gap-2">
                         @csrf
-                        <input name="reason" maxlength="255" placeholder="Lý do mở khoá (không bắt buộc)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
+                        <input name="reason" aria-label="Lý do (không bắt buộc)" maxlength="255" placeholder="Lý do mở khoá (không bắt buộc)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
                         <x-ui.button type="submit" variant="sprout" size="sm">Mở khoá</x-ui.button>
                     </form>
                 </article>

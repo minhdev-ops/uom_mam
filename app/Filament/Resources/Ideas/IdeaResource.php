@@ -99,7 +99,11 @@ class IdeaResource extends Resource
                     ->visible(fn (Idea $record) => $record->state === IdeaState::Pending && auth()->user()?->isStaff())
                     ->requiresConfirmation()
                     ->action(function (Idea $record) {
-                        app(ApproveIdea::class)($record, auth()->user());
+                        try {
+                            app(ApproveIdea::class)($record, auth()->user());
+                        } catch (\App\Exceptions\DomainException $e) {
+                            \Filament\Notifications\Notification::make()->title($e->getMessage())->danger()->send();
+                        }
                     }),
                 Action::make('reject')
                     ->label('Trả về nháp')
@@ -108,7 +112,11 @@ class IdeaResource extends Resource
                     ->visible(fn (Idea $record) => $record->state === IdeaState::Pending && auth()->user()?->isStaff())
                     ->schema([Textarea::make('reason')->label('Lý do trả bài')->required()->minLength(5)->maxLength(255)])
                     ->action(function (Idea $record, array $data) {
-                        app(RejectIdea::class)($record, auth()->user(), $data['reason']);
+                        try {
+                            app(RejectIdea::class)($record, auth()->user(), $data['reason']);
+                        } catch (\App\Exceptions\DomainException $e) {
+                            \Filament\Notifications\Notification::make()->title($e->getMessage())->danger()->send();
+                        }
                     }),
                 Action::make('hide')
                     ->label('Ẩn bài')

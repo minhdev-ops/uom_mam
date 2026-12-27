@@ -17,19 +17,19 @@
         <header class="mb-5">
             <h1 class="text-2xl font-bold text-ink">{{ $isNew ? '💡 Gieo ý tưởng mới' : '✏️ Sửa ý tưởng' }}</h1>
             <p class="mt-1 text-sm leading-relaxed text-ink-soft">
-                @if (! $isNew && ! empty($rejectReason))
-            <x-ui.alert variant="warning" class="mb-4">
-                📝 Bài được trả về để sửa: {{ \Illuminate\Support\Str::finish($rejectReason, '.') }} Sửa xong bấm “Gửi duyệt” lại nhé.
-            </x-ui.alert>
-        @endif
-
-        @if ($isNew)
+                @if ($isNew)
                     Viết thô cũng được — bạn có thể lưu nháp và quay lại bất cứ lúc nào. Nháp chỉ mình bạn nhìn thấy.
                 @else
                     Bài tự lưu sau 10 giây ngừng gõ. Xuất bản khi các trường đã đủ chiều dài yêu cầu.
                 @endif
             </p>
         </header>
+
+        @if (! $isNew && ! empty($rejectReason))
+            <x-ui.alert variant="warning" class="mb-4">
+                📝 Bài được trả về để sửa: {{ \Illuminate\Support\Str::finish($rejectReason, '.') }} Sửa xong bấm “Gửi duyệt” lại nhé.
+            </x-ui.alert>
+        @endif
 
         @if ($isNew)
             {{-- Chưa lưu vào DB: bước đầu chỉ tạo nháp với client_token chống đúp --}}

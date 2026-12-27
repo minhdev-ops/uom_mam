@@ -20,26 +20,46 @@ class ApproveIdea
             throw new DomainException('Chỉ duyệt được bài đang chờ duyệt.');
         }
 
-        $fork = DB::transaction(function () use ($idea, $actor) {
-            $fork = IdeaFork::where('child_idea_id', $idea->id)->first();
+        try {
+            $fork = DB::transaction(function () use ($idea, $actor) {
+                $locked = Idea::query()->whereKey($idea->id)->lockForUpdate()->first();
 
-            DB::table('ideas')->where('id', $idea->id)->update([
-                'state' => IdeaState::Published->value,
-                'published_at' => now(),
-                'updated_at' => now(),
-            ]);
+                if ($locked === null || $locked->state !== IdeaState::Pending) {
+                    throw new DomainException('Bài không còn ở trạng thái chờ duyệt.');
+                }
 
-            if ($fork !== null && $fork->published_at === null) {
-                DB::table('idea_forks')
-                    ->where('child_idea_id', $idea->id)
-                    ->update(['published_at' => now()]);
-                DB::table('ideas')->where('id', $fork->parent_idea_id)->increment('fork_count');
+                $fork = IdeaFork::where('child_idea_id', $idea->id)->lockForUpdate()->first();
+
+                $updated = DB::table('ideas')
+                    ->where('id', $idea->id)
+                    ->where('state', IdeaState::Pending->value)
+                    ->update([
+                        'state' => IdeaState::Published->value,
+                        'published_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+
+                if ($updated === 0) {
+                    throw new DomainException('Bài không còn ở trạng thái chờ duyệt.');
+                }
+
+                if ($fork !== null && $fork->published_at === null) {
+                    DB::table('idea_forks')
+                        ->where('child_idea_id', $idea->id)
+                        ->update(['published_at' => now()]);
+                    DB::table('ideas')->where('id', $fork->parent_idea_id)->increment('fork_count');
+                }
+
+                ($this->log)($actor, 'idea.approve', 'idea', $idea->id, 'Duyệt đăng bài');
+
+                return $fork;
+            });
+        } catch (\Illuminate\Database\QueryException $e) {
+            if (($e->errorInfo[0] ?? null) === '23505') {
+                throw new DomainException('Bài này trùng nội dung với một bài đã xuất bản của cùng tác giả nên chưa thể duyệt.');
             }
-
-            ($this->log)($actor, 'idea.approve', 'idea', $idea->id, 'Duyệt đăng bài');
-
-            return $fork;
-        });
+            throw $e;
+        }
 
         if ($fork !== null) {
             $parentAuthor = Idea::query()->whereKey($fork->parent_idea_id)->first()?->author;

@@ -32,6 +32,10 @@ class PublishFork
             throw new DomainException('Chỉ người tạo nháp Fork mới được xuất bản.');
         }
 
+        if (! $user->canWrite()) {
+            throw new DomainException('Tài khoản của bạn đang bị khoá hoặc chưa xác minh email.');
+        }
+
         if ($child->state === IdeaState::Published || $child->state === IdeaState::Pending) {
             return $child;
         }
@@ -74,14 +78,15 @@ class PublishFork
                 return $child->refresh();
             }
 
-            IdeaRevision::create([
-                'idea_id' => $child->id,
-                'version' => 1,
-                'title' => $child->title,
-                'problem' => $child->problem,
-                'solution' => $child->solution,
-                'audience' => $child->audience,
-            ]);
+            IdeaRevision::updateOrCreate(
+                ['idea_id' => $child->id, 'version' => 1],
+                [
+                    'title' => $child->title,
+                    'problem' => $child->problem,
+                    'solution' => $child->solution,
+                    'audience' => $child->audience,
+                ]
+            );
 
             DB::table('idea_forks')
                 ->where('child_idea_id', $child->id)

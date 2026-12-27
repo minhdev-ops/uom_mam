@@ -20,8 +20,16 @@ class RestoreIdea
             throw new DomainException('Nhập lý do khôi phục (ít nhất 5 ký tự).');
         }
 
+        if ($idea->state !== IdeaState::Hidden) {
+            throw new DomainException('Chỉ khôi phục được bài đang bị ẩn.');
+        }
+
         DB::transaction(function () use ($idea, $actor, $reason) {
             $idea->update(['state' => IdeaState::Published]);
+            $fork = IdeaFork::where('child_idea_id', $idea->id)->first();
+            if ($fork !== null && $fork->published_at === null) {
+                DB::table('idea_forks')->where('child_idea_id', $idea->id)->update(['published_at' => now()]);
+            }
             ($this->log)($actor, 'idea.restore', 'idea', $idea->id, $reason);
             $this->recountParentForks($idea);
         });

@@ -14,6 +14,10 @@ class ChangeProgress
     /** BR-1.5/1.6: chỉ chủ bài (hoặc Moderator khi lùi từ shipped); shipped bắt buộc có product_url. */
     public function __invoke(Idea $idea, User $user, ProgressStatus $target, ?string $productUrl = null): Idea
     {
+        if (! $user->canWrite()) {
+            throw new DomainException('Tài khoản của bạn đang bị khoá hoặc chưa xác minh email.');
+        }
+
         $isOwner = $idea->author_id === $user->id;
         $isStaff = $user->isStaff();
 

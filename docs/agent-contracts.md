@@ -8,7 +8,7 @@ php8.4 artisan test           # DB test uom_test (Postgres 5433)
 php8.4 artisan migrate:fresh --seed
 php8.4 artisan serve --host=127.0.0.1 --port=8000
 ```
-DB dev: Postgres 127.0.0.1:5433 / uom / uom / uom_secret_dev.
+DB dev: Postgres 127.0.0.1:5433 / uom / uom / <mật khẩu trong .env local>.
 DB test tự động dùng `RefreshDatabase`, không được truncate DB dev.
 
 ## 2. Tài khoản seed

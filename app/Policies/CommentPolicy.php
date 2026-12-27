@@ -27,7 +27,7 @@ class CommentPolicy
 
     public function delete(User $user, Comment $comment): bool
     {
-        return $user->id === $comment->user_id && $user->canWrite();
+        return $user->id === $comment->user_id && $comment->hidden_at === null && $user->canWrite();
     }
 
     /** BR-2.8: chủ bài đánh dấu lỗ hổng "Đã xử lý". */

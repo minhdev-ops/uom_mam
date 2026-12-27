@@ -80,11 +80,11 @@ class IdeaPolicy
 
     public function markDuplicate(User $user): bool
     {
-        return $user->isStaff();
+        return $user->isStaff() && ! $user->isBanned();
     }
 
     public function lockComments(User $user): bool
     {
-        return $user->isStaff();
+        return $user->isStaff() && ! $user->isBanned();
     }
 }

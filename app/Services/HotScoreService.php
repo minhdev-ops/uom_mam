@@ -31,6 +31,7 @@ class HotScoreService
             ), recent_forks AS (
                 SELECT f.parent_idea_id AS idea_id, count(DISTINCT f.forked_by) AS f_count
                 FROM idea_forks f
+                JOIN ideas child ON child.id = f.child_idea_id AND child.state = 'published'
                 WHERE f.published_at >= ? AND f.forked_by <> (
                     SELECT author_id FROM ideas WHERE id = f.parent_idea_id
                 )
@@ -73,6 +74,7 @@ class HotScoreService
             ->where('parent_idea_id', $idea->id)
             ->where('published_at', '>=', $since)
             ->where('forked_by', '!=', $idea->author_id)
+            ->whereExists(fn ($q) => $q->select(DB::raw(1))->from('ideas')->whereColumn('ideas.id', 'idea_forks.child_idea_id')->where('ideas.state', 'published'))
             ->distinct()
             ->count('forked_by');
 

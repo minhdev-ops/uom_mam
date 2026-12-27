@@ -68,7 +68,7 @@ Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
     Route::delete('/trung-bay/{showcase}', [ShowcaseController::class, 'destroy'])->name('showcases.destroy');
 });
 
-Route::middleware(['auth'])->prefix('mod')->name('mod.')->group(function () {
+Route::middleware(['auth', 'verified'])->prefix('mod')->name('mod.')->group(function () {
     Route::get('/', [ModController::class, 'index'])->name('index');
     Route::post('/ideas/{idea}/approve', [ModController::class, 'approveIdea'])->name('ideas.approve');
     Route::post('/ideas/{idea}/reject', [ModController::class, 'rejectIdea'])->name('ideas.reject');

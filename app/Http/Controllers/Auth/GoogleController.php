@@ -33,28 +33,42 @@ class GoogleController extends Controller
             ]);
         }
 
-        $user = User::where('google_id', $google->getId())->first()
-            ?? User::where('email', Str::lower($google->getEmail()))->first();
+        $byGoogle = User::where('google_id', $google->getId())->first();
+        $byEmail = $byGoogle === null
+            ? User::where('email', Str::lower($google->getEmail()))->first()
+            : null;
+
+        if ($byEmail !== null && $byGoogle === null) {
+            if ($byEmail->email_verified_at === null) {
+                return redirect()->route('login')->withErrors([
+                    'email' => 'Email này đã có tài khoản chưa xác minh. Hãy đăng nhập bằng mật khẩu và xác minh email trước, rồi mới liên kết Google.',
+                ]);
+            }
+            $byEmail->forceFill(['google_id' => $google->getId()])->save();
+        }
+
+        $user = $byGoogle ?? $byEmail;
 
         if ($user !== null) {
-            if ($user->google_id === null) {
-                $user->forceFill(['google_id' => $google->getId()])->save();
-            }
             if ($user->banned_at !== null) {
                 return redirect()->route('login')->withErrors(['email' => 'Tài khoản này đang bị khoá.']);
             }
         } else {
             $username = $this->uniqueUsername($google->getEmail() ?: $google->getId());
 
-            $user = User::forceCreate([
-                'name' => $google->getName() ?: 'Người dùng Google',
-                'username' => $username,
-                'email' => Str::lower($google->getEmail()),
-                'google_id' => $google->getId(),
-                'password' => null,
-                'role' => \App\Enums\UserRole::Member,
-                'email_verified_at' => now(),
-            ]);
+            try {
+                $user = User::forceCreate([
+                    'name' => $google->getName() ?: 'Người dùng Google',
+                    'username' => $username,
+                    'email' => Str::lower($google->getEmail()),
+                    'google_id' => $google->getId(),
+                    'password' => null,
+                    'role' => \App\Enums\UserRole::Member,
+                    'email_verified_at' => now(),
+                ]);
+            } catch (\Illuminate\Database\QueryException) {
+                return redirect()->route('login')->withErrors(['email' => 'Không tạo được tài khoản từ Google. Thử lại nhé.']);
+            }
         }
 
         Auth::login($user, true);

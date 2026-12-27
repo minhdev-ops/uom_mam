@@ -11,7 +11,7 @@
 @section('canonical', $showcase->pageUrl())
 
 @if ($showcase->isHidden())
-    @section('noindex')
+    @section('noindex', '1')
 @endif
 
 @section('content')
@@ -32,7 +32,7 @@
                 </time>
             </div>
 
-            <h1 class="mt-3 text-2xl font-bold leading-snug text-ink sm:text-3xl">{{ $showcase->title }}</h1>
+            <h1 class="mt-3 break-words text-2xl font-bold leading-snug text-ink sm:text-3xl">{{ $showcase->title }}</h1>
 
             <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-ink-faint">
                 <span class="inline-flex items-center gap-2">

@@ -8,7 +8,7 @@
         'lg' => 'min-h-12 px-5 py-2.5 text-base',
     ];
     $variants = [
-        'primary' => 'bg-coral-500 text-white shadow-soft hover:bg-coral-600',
+        'primary' => 'bg-coral-600 text-white shadow-soft hover:bg-coral-700',
         'secondary' => 'border border-line bg-white text-ink hover:border-coral-200 hover:bg-coral-50',
         'ghost' => 'text-ink-soft hover:bg-coral-50 hover:text-ink',
         'danger' => 'bg-red-600 text-white hover:bg-red-700',

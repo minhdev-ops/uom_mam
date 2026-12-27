@@ -68,11 +68,18 @@ function composer(root) {
     const save = async () => {
         if (status) status.textContent = 'Đang lưu…';
         try {
+            const payload = new FormData(form);
+            payload.set('autosave', '1');
             const response = await fetch(form.action, {
                 method: 'POST',
                 headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
-                body: new FormData(form),
+                body: payload,
             });
+
+            if (!response.headers.get('content-type')?.includes('application/json')) {
+                if (status) status.textContent = 'Chưa lưu được — tải lại trang thử nhé.';
+                return;
+            }
 
             if (response.status === 409) {
                 const data = await response.json().catch(() => ({}));

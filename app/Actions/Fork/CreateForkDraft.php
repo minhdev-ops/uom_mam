@@ -25,14 +25,20 @@ class CreateForkDraft
             throw new DomainException('Không Fork bài của chính mình — hãy sửa trực tiếp.');
         }
 
-        $existingDraft = Idea::query()
-            ->where('author_id', $user->id)
-            ->where('state', IdeaState::Draft)
-            ->whereHas('fork', fn ($q) => $q->where('parent_idea_id', $parent->id))
+        $existingFork = IdeaFork::where('parent_idea_id', $parent->id)
+            ->where('forked_by', $user->id)
             ->first();
 
-        if ($existingDraft !== null) {
-            return $existingDraft;
+        if ($existingFork !== null) {
+            $existingChild = Idea::find($existingFork->child_idea_id);
+
+            if ($existingChild !== null && $existingChild->state === IdeaState::Draft) {
+                return $existingChild;
+            }
+
+            throw new DomainException($existingChild?->state === IdeaState::Pending
+                ? 'Bạn đã có một bản Fork đang chờ duyệt cho bài này.'
+                : 'Bạn đã Fork bài này rồi. Mở bản Fork cũ để xem hoặc phát triển tiếp từ nó.');
         }
 
         $parentFork = IdeaFork::where('child_idea_id', $parent->id)->first();

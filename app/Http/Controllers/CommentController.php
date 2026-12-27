@@ -19,6 +19,7 @@ class CommentController extends Controller
     {
         abort_unless(Gate::allows('comment', $idea), 403);
 
+        $request->merge(['body' => trim((string) $request->input('body'))]);
         $data = $request->validate([
             'body' => ['required', 'string', 'min:10', 'max:2000'],
             'type' => ['nullable', 'string', 'in:suggestion,flaw'],
@@ -43,6 +44,7 @@ class CommentController extends Controller
     {
         abort_unless(Gate::allows('update', $comment), 403);
 
+        $request->merge(['body' => trim((string) $request->input('body'))]);
         $data = $request->validate([
             'body' => ['required', 'string', 'min:10', 'max:2000'],
         ]);

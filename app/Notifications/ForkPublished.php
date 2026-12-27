@@ -24,7 +24,7 @@ class ForkPublished extends Notification
         return (new MailMessage)
             ->subject('Ý tưởng của bạn vừa được phát triển tiếp')
             ->greeting('Chào '.$notifiable->name.',')
-            ->line($this->actor->name.' vừa Fork ý tưởng của bạn thành phiên bản mới.')
+            ->line(($this->child->is_anonymous ? 'Một người dùng ẩn danh' : $this->actor->name).' vừa Fork ý tưởng của bạn thành phiên bản mới.')
             ->line('Tiêu đề: '.$this->child->title)
             ->action('Xem bản Fork', $this->child->url())
             ->line('Nếu không muốn nhận email này, bạn có thể tắt thông báo trong trang cá nhân.');

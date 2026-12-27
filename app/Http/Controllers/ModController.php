@@ -26,7 +26,7 @@ class ModController extends Controller
 {
     public function index(Request $request): View
     {
-        abort_unless($request->user()?->isStaff(), 403);
+        abort_unless($request->user()?->isStaff() && ! $request->user()->isBanned(), 403);
 
         return view('mod.index', [
             'reports' => Report::query()

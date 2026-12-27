@@ -41,7 +41,11 @@ class SettingsController extends Controller
             return back()->withErrors(['current_password' => 'Mật khẩu hiện tại không đúng.']);
         }
 
-        $user->forceFill(['password' => $data['password']])->save();
+        $user->forceFill(['password' => $data['password'], 'remember_token' => \Illuminate\Support\Str::random(60)])->save();
+
+        if (config('session.driver') === 'database') {
+            \Illuminate\Support\Facades\DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+        }
 
         return back()->with('status', 'Đã đổi mật khẩu. Lần sau đăng nhập dùng mật khẩu mới nhé.');
     }
@@ -66,14 +70,19 @@ class SettingsController extends Controller
         $request->session()->regenerateToken();
 
         // BR-A4: xoá tài khoản = ẩn danh hoá, giữ nguyên nội dung và cây Fork.
-        $user->update([
+        $user->forceFill([
             'name' => 'Người dùng đã xóa',
             'username' => null,
             'email' => 'deleted-'.$user->id.'-'.bin2hex(random_bytes(4)).'@uom.invalid',
             'password' => null,
             'google_id' => null,
             'notify_email' => false,
-        ]);
+            'remember_token' => \Illuminate\Support\Str::random(60),
+        ])->save();
+
+        if (config('session.driver') === 'database') {
+            \Illuminate\Support\Facades\DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+        }
 
         return redirect()->route('feed')->with('status', 'Tài khoản đã được xoá. Nội dung của bạn vẫn được giữ ẩn danh trên Ươm.');
     }

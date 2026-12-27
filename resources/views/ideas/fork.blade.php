@@ -19,7 +19,7 @@
             <p class="text-xs font-semibold uppercase tracking-wide text-berry-700">🌿 Bản Fork đang nháp</p>
             <h1 class="mt-1 text-2xl font-bold text-ink">Phát triển tiếp: {{ $parent->title }}</h1>
             <p class="mt-1 text-sm text-ink-soft">
-                Bản gốc của <span class="font-medium">{{ '@'.($parent->author?->username ?? 'an-danh') }}</span>.
+                Bản gốc của <span class="font-medium">{{ $parent->is_anonymous ? 'Ẩn danh' : '@'.($parent->author?->username ?? 'an-danh') }}</span>.
                 Sửa nội dung cho khác biệt rõ ràng rồi ghi rõ bạn thay đổi gì.
             </p>
         </header>

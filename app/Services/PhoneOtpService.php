@@ -38,7 +38,7 @@ class PhoneOtpService
             'created_at' => now(),
         ]);
 
-        if (config('uom.phone_otp_log_code', true) || ! config('services.sms.driver')) {
+        if (config('uom.phone_otp_log_code', false)) {
             Log::info('[UOM OTP] Mã xác minh số điện thoại', ['user_id' => $user->id, 'phone' => $phone, 'code' => $code]);
         }
 

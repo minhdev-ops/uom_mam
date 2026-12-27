@@ -25,11 +25,11 @@
         @endforeach
     </div>
 
-    <h3 class="break-words text-lg font-bold leading-snug text-ink">
+    <h2 class="break-words text-lg font-bold leading-snug text-ink">
         <a href="{{ $idea->url() }}" class="after:absolute after:inset-0 focus:outline-none">
             {{ $idea->title }}
         </a>
-    </h3>
+    </h2>
 
     <p class="break-words text-sm leading-relaxed text-ink-soft">
         {{ $idea->excerpt(160) }}

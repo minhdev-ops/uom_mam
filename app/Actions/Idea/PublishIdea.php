@@ -64,19 +64,20 @@ class PublishIdea
                     return ['idea' => $idea->refresh(), 'duplicate_of' => null];
                 }
 
-                IdeaRevision::create([
-                    'idea_id' => $idea->id,
-                    'version' => 1,
-                    'title' => $data['title'],
-                    'problem' => $data['problem'],
-                    'solution' => $data['solution'],
-                    'audience' => $data['audience'],
-                ]);
+                IdeaRevision::updateOrCreate(
+                    ['idea_id' => $idea->id, 'version' => 1],
+                    [
+                        'title' => $data['title'],
+                        'problem' => $data['problem'],
+                        'solution' => $data['solution'],
+                        'audience' => $data['audience'],
+                    ]
+                );
 
                 return ['idea' => $idea->refresh(), 'duplicate_of' => null];
             });
         } catch (QueryException $e) {
-            if (($e->errorInfo[0] ?? null) === '23505') {
+            if (($e->errorInfo[0] ?? null) === '23505' && str_contains($e->getMessage(), 'ideas_no_repost')) {
                 $existing = Idea::query()
                     ->where('author_id', $idea->author_id)
                     ->where('content_hash', $normalized['content_hash'])

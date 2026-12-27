@@ -13,8 +13,8 @@
 @section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) $idea->problem), 155))
 @section('canonical', $idea->url())
 
-@if ($idea->duplicate_of_id || $idea->state === \App\Enums\IdeaState::Hidden || $idea->state === \App\Enums\IdeaState::Draft)
-    @section('noindex')
+@if ($idea->duplicate_of_id || in_array($idea->state, [\App\Enums\IdeaState::Hidden, \App\Enums\IdeaState::Draft, \App\Enums\IdeaState::Pending], true))
+    @section('noindex', '1')
 @endif
 
 @push('head')
@@ -48,7 +48,7 @@
             <p>
                 🌿 Phát triển từ
                 <a class="uom-link font-semibold" href="{{ $fork->parent->url() }}">{{ $fork->parent->title }}</a>
-                của <span class="font-medium">{{ '@'.($fork->parent->author?->username ?? 'an-danh') }}</span>,
+                của <span class="font-medium">{{ $fork->parent->is_anonymous ? 'Ẩn danh' : '@'.($fork->parent->author?->username ?? 'an-danh') }}</span>,
                 bản {{ $fork->sourceRevision?->version ?? 1 }}
             </p>
             @if ($ancestors->count() > 1)
@@ -235,14 +235,14 @@
                             <form method="POST" action="{{ route('reports.store') }}" class="mt-2 space-y-2 rounded-2xl bg-paper-2 p-3">
                                 @csrf
                                 <input type="hidden" name="idea_id" value="{{ $idea->id }}">
-                                <select name="reason" required class="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm">
+                                <select name="reason" required aria-label="Lý do báo cáo" class="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm">
                                     <option value="">Chọn lý do…</option>
                                     <option value="Spam">Spam</option>
                                     <option value="Nội dung xúc phạm">Nội dung xúc phạm</option>
                                     <option value="Sai chủ đề">Sai chủ đề</option>
                                     <option value="Khác">Khác</option>
                                 </select>
-                                <textarea name="note" rows="2" maxlength="1000" placeholder="Ghi chú thêm (không bắt buộc)" class="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm"></textarea>
+                                <textarea name="note" aria-label="Ghi chú thêm khi báo cáo" rows="2" maxlength="1000" placeholder="Ghi chú thêm (không bắt buộc)" class="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm"></textarea>
                                 <x-ui.button type="submit" variant="secondary" size="sm">Gửi báo cáo</x-ui.button>
                             </form>
                         </details>

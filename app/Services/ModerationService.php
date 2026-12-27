@@ -35,6 +35,8 @@ class ModerationService
             throw new DomainException('Chọn lý do báo cáo.');
         }
 
+        $this->assertTargetVisible($ideaId, $commentId, $showcaseId);
+
         try {
             $report = Report::create([
                 'reporter_id' => $reporter->id,
@@ -55,6 +57,32 @@ class ModerationService
         $this->maybeAutoHide($report);
 
         return $report;
+    }
+
+    private function assertTargetVisible(?int $ideaId, ?int $commentId, ?int $showcaseId): void
+    {
+        if ($ideaId !== null) {
+            $idea = Idea::find($ideaId);
+            if ($idea === null || ! in_array($idea->state, [\App\Enums\IdeaState::Published, \App\Enums\IdeaState::Hidden], true)) {
+                throw new DomainException('Không tìm thấy nội dung để báo cáo.');
+            }
+            return;
+        }
+
+        if ($commentId !== null) {
+            $comment = Comment::find($commentId);
+            if ($comment === null || $comment->hidden_at !== null || $comment->deleted_at !== null) {
+                throw new DomainException('Không tìm thấy nội dung để báo cáo.');
+            }
+            return;
+        }
+
+        if ($showcaseId !== null) {
+            $showcase = \App\Models\Showcase::find($showcaseId);
+            if ($showcase === null || $showcase->state === 'deleted') {
+                throw new DomainException('Không tìm thấy nội dung để báo cáo.');
+            }
+        }
     }
 
     public function maybeAutoHide(Report $report): void

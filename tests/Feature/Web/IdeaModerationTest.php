@@ -64,7 +64,7 @@ class IdeaModerationTest extends TestCase
         $idea->refresh();
 
         $this->actingAs($author)->get($idea->url())->assertOk();
-        auth()->logout();
+        $this->app['auth']->forgetGuards();
         $this->get($idea->url())->assertNotFound();
     }
 
@@ -133,7 +133,7 @@ class IdeaModerationTest extends TestCase
         $this->actingAs($author)->post("/ideas/{$idea->id}/publish");
         $mod = User::factory()->moderator()->create();
         $this->actingAs($mod)->post("/mod/ideas/{$idea->id}/approve");
-        auth()->logout();
+        $this->app['auth']->forgetGuards();
         $this->get($idea->refresh()->url())->assertSee('Ẩn danh')->assertDontSee('Tác Giả Thật');
     }
 }

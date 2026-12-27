@@ -35,7 +35,8 @@ class SaveIdeaContent
 
         $lockVersion = $expectedLockVersion ?? $idea->lock_version;
 
-        return DB::transaction(function () use ($idea, $data, $lockVersion) {
+        try {
+            return DB::transaction(function () use ($idea, $data, $lockVersion) {
             $fresh = Idea::query()->whereKey($idea->id)->lockForUpdate()->firstOrFail();
 
             if ($fresh->lock_version !== $lockVersion) {
@@ -51,7 +52,13 @@ class SaveIdeaContent
                 'is_anonymous' => array_key_exists('is_anonymous', $data) ? (bool) $data['is_anonymous'] : $fresh->is_anonymous,
             ];
 
+            if ($fresh->progress_status === \App\Enums\ProgressStatus::Shipped && ($payload['product_url'] === null || $payload['product_url'] === '')) {
+                throw new DomainException('Bài đang ở trạng thái “Đã ra sản phẩm” nên cần giữ link sản phẩm.');
+            }
+
             $normalized = $this->normalizer->normalize($payload);
+            $isPublished = $fresh->state === IdeaState::Published;
+            $nextVersion = $isPublished ? $fresh->content_version + 1 : $fresh->content_version;
 
             $updated = DB::table('ideas')
                 ->where('id', $fresh->id)
@@ -66,6 +73,7 @@ class SaveIdeaContent
                     'slug' => $normalized['slug'] ?: $fresh->slug,
                     'content_hash' => $normalized['content_hash'],
                     'search_text' => $normalized['search_text'],
+                    'content_version' => $nextVersion,
                     'lock_version' => $lockVersion + 1,
                     'updated_at' => now(),
                 ]);
@@ -78,7 +86,28 @@ class SaveIdeaContent
                 $fresh->tags()->sync(array_slice(array_map('intval', $data['tag_ids']), 0, 3));
             }
 
+            if ($isPublished && $nextVersion > $fresh->content_version) {
+                \App\Models\IdeaRevision::updateOrCreate(
+                    ['idea_id' => $fresh->id, 'version' => $nextVersion],
+                    [
+                        'title' => $payload['title'],
+                        'problem' => $payload['problem'],
+                        'solution' => $payload['solution'],
+                        'audience' => $payload['audience'],
+                    ]
+                );
+            }
+
             return $fresh->refresh();
-        });
+            });
+        } catch (\Illuminate\Database\QueryException $e) {
+            if (($e->errorInfo[0] ?? null) === '23505') {
+                throw new DomainException('Nội dung này trùng với một bài đã xuất bản của bạn. Sửa cho khác đi nhé.');
+            }
+            if (($e->errorInfo[0] ?? null) === '23514') {
+                throw new DomainException('Nội dung chưa hợp lệ với trạng thái tiến độ hiện tại.');
+            }
+            throw $e;
+        }
     }
 }

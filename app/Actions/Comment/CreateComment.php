@@ -20,7 +20,7 @@ class CreateComment
 
         if ($parentId !== null) {
             $parent = Comment::find($parentId);
-            if ($parent === null || $parent->idea_id !== $idea->id) {
+            if ($parent === null || $parent->idea_id !== $idea->id || $parent->hidden_at !== null || $parent->deleted_at !== null) {
                 throw new DomainException('Bình luận cha không tồn tại ở bài này.');
             }
             $parentId = $parent->parent_id ?? $parent->id;

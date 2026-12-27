@@ -170,7 +170,7 @@ class IdeaController extends Controller
         ]);
     }
 
-    public function update(Request $request, Idea $idea, SaveIdeaContent $save): RedirectResponse
+    public function update(Request $request, Idea $idea, SaveIdeaContent $save): RedirectResponse|\Illuminate\Http\JsonResponse
     {
         abort_unless(Gate::allows('update', $idea), 403);
 
@@ -235,6 +235,11 @@ class IdeaController extends Controller
 
     public function progress(Request $request, Idea $idea, ChangeProgress $change): RedirectResponse
     {
+        abort_unless(
+            $request->user()->id === $idea->author_id && $request->user()->canWrite(),
+            403
+        );
+
         $data = $request->validate([
             'progress_status' => ['required', 'string'],
             'product_url' => ['nullable', 'url', 'max:500', 'starts_with:https://'],

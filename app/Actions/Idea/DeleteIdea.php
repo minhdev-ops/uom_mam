@@ -16,7 +16,7 @@ class DeleteIdea
             throw new DomainException('Chỉ chủ bài mới được xoá.');
         }
 
-        $hasPublishedFork = $idea->children()->whereNotNull('published_at')->exists();
+        $fork = \App\Models\IdeaFork::where('child_idea_id', $idea->id)->first();
 
         $idea->update([
             'state' => IdeaState::Deleted,
@@ -24,8 +24,12 @@ class DeleteIdea
             'comments_locked' => true,
         ]);
 
-        if ($hasPublishedFork) {
-            $idea->forceFill(['state' => IdeaState::Deleted])->save();
+        if ($fork !== null && $fork->published_at !== null) {
+            $count = Idea::query()
+                ->whereIn('id', \App\Models\IdeaFork::where('parent_idea_id', $fork->parent_idea_id)->whereNotNull('published_at')->pluck('child_idea_id'))
+                ->where('state', IdeaState::Published)
+                ->count();
+            \Illuminate\Support\Facades\DB::table('ideas')->where('id', $fork->parent_idea_id)->update(['fork_count' => $count]);
         }
     }
 }

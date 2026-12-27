@@ -90,7 +90,7 @@
                 @foreach ($allTags as $tag)
                     @php $selected = $tagSlugs->contains($tag->slug); @endphp
                     <a href="{{ $toggleTag($tag->slug) }}"
-                       aria-pressed="{{ $selected ? 'true' : 'false' }}"
+                       @if ($selected) aria-current="true" @endif
                        class="inline-flex min-h-9 items-center rounded-full px-3 py-1 text-xs font-medium transition {{ $selected ? 'bg-sprout-500 text-white' : 'bg-sprout-50 text-sprout-700 hover:bg-sprout-100' }}">
                         {{ $tag->name }}
                     </a>

@@ -21,9 +21,11 @@ class PasswordResetController extends Controller
 
         $status = Password::sendResetLink($request->only('email'));
 
-        return $status === Password::RESET_LINK_SENT
-            ? back()->with('status', 'Đã gửi link đặt lại mật khẩu vào email của bạn.')
-            : back()->withInput()->withErrors(['email' => 'Không tìm thấy email này trong hệ thống.']);
+        if ($status === Password::RESET_THROTTLED) {
+            return back()->withInput()->withErrors(['email' => 'Bạn vừa yêu cầu link. Thử lại sau ít phút nhé.']);
+        }
+
+        return back()->with('status', 'Nếu email này có tài khoản, chúng tôi đã gửi link đặt lại mật khẩu.');
     }
 
     public function resetForm(Request $request, string $token): View
@@ -44,7 +46,7 @@ class PasswordResetController extends Controller
 
         $status = Password::reset($request->only('email', 'password', 'password_confirmation', 'token'),
             function ($user, $password) {
-                $user->forceFill(['password' => $password])->save();
+                $user->forceFill(['password' => $password, 'remember_token' => \Illuminate\Support\Str::random(60)])->save();
             });
 
         return $status === Password::PASSWORD_RESET

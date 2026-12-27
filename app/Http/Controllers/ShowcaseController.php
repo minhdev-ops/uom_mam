@@ -106,8 +106,13 @@ class ShowcaseController extends Controller
         abort_unless(Gate::allows('update', $showcase), 403);
 
         $data = $this->validated($request);
+        $request->validate([
+            'remove_screenshots' => ['nullable', 'array', 'max:4'],
+            'remove_screenshots.*' => ['integer'],
+        ]);
 
-        $remaining = $showcase->screenshots()->count() - count($request->input('remove_screenshots', []));
+        $removeIds = array_map('intval', $request->input('remove_screenshots', []));
+        $remaining = $showcase->screenshots()->count() - $showcase->screenshots()->whereIn('id', $removeIds)->count();
         $newCount = count($request->file('screenshots', []));
 
         if ($remaining + $newCount > self::MAX_SCREENSHOTS) {
@@ -115,8 +120,6 @@ class ShowcaseController extends Controller
                 'screenshots' => 'Tổng số ảnh sau khi sửa không được vượt quá '.self::MAX_SCREENSHOTS.' ảnh — bỏ bớt ảnh cũ hoặc chọn ít ảnh mới hơn.',
             ]);
         }
-
-        $removeIds = array_map('intval', $request->input('remove_screenshots', []));
 
         DB::transaction(function () use ($showcase, $data, $removeIds, $request) {
             $showcase->update([

@@ -24,6 +24,10 @@ class DatabaseSeeder extends Seeder
             );
         }
 
+        if (! app()->environment(['local', 'development', 'testing'])) {
+            return;
+        }
+
         $accounts = [
             ['name' => 'Quản trị viên', 'username' => 'admin', 'email' => 'admin@uom.test', 'role' => UserRole::Admin],
             ['name' => 'Kiểm duyệt viên', 'username' => 'moderator', 'email' => 'mod@uom.test', 'role' => UserRole::Moderator],
@@ -45,8 +49,6 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        if (app()->environment(['local', 'development', 'testing'])) {
-            $this->call(DemoDataSeeder::class);
-        }
+        $this->call(DemoDataSeeder::class);
     }
 }

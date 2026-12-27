@@ -46,7 +46,7 @@
                 @enderror
             </fieldset>
 
-            <x-ui.textarea name="body" rows="3" required minlength="10" maxlength="2000" placeholder="Nói rõ bạn thấy gì và nên sửa thế nào…">{{ old('body') }}</x-ui.textarea>
+            <x-ui.textarea name="body" aria-label="Nội dung bình luận" rows="3" required minlength="10" maxlength="2000" placeholder="Nói rõ bạn thấy gì và nên sửa thế nào…">{{ old('body') }}</x-ui.textarea>
             @error('body')
                 <span class="block text-xs text-coral-700">{{ $message }}</span>
             @enderror
@@ -112,7 +112,7 @@
                                     @csrf
                                     <input type="hidden" name="parent_id" value="{{ $comment->parent_id ?? $comment->id }}">
                                     <input type="hidden" name="client_token" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
-                                    <x-ui.textarea name="body" rows="2" required minlength="10" maxlength="2000" placeholder="Trả lời {{ '@'.$comment->user?->username }}…"></x-ui.textarea>
+                                    <x-ui.textarea name="body" aria-label="Nội dung trả lời" rows="2" required minlength="10" maxlength="2000" placeholder="Trả lời {{ '@'.$comment->user?->username }}…"></x-ui.textarea>
                                     <x-ui.button type="submit" variant="secondary" size="sm">Gửi trả lời</x-ui.button>
                                 </form>
                             </details>
@@ -133,7 +133,7 @@
                                 <form method="POST" action="{{ route('comments.update', $comment) }}" class="mt-2 space-y-2">
                                     @csrf
                                     @method('PATCH')
-                                    <x-ui.textarea name="body" rows="2" required minlength="10" maxlength="2000">{{ $comment->body }}</x-ui.textarea>
+                                    <x-ui.textarea name="body" aria-label="Sửa nội dung bình luận" rows="2" required minlength="10" maxlength="2000">{{ $comment->body }}</x-ui.textarea>
                                     <x-ui.button type="submit" variant="secondary" size="sm">Lưu</x-ui.button>
                                 </form>
                             </details>

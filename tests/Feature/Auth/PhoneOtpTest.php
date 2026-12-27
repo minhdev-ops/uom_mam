@@ -56,6 +56,8 @@ class PhoneOtpTest extends TestCase
         } catch (\App\Exceptions\DomainException) {
         }
 
+        config()->set('uom.phone_otp_log_code', true);
+
         $code = null;
         \Illuminate\Support\Facades\Log::listen(function ($event) use (&$code) {
             if (str_contains($event->message, '[UOM OTP]')) {
@@ -69,6 +71,21 @@ class PhoneOtpTest extends TestCase
         $service->verify($user, $code);
         $this->assertNotNull($user->refresh()->phone_verified_at);
         $this->actingAs($user)->get('/ideas/create')->assertOk();
+    }
+
+    public function test_otp_code_is_not_logged_by_default(): void
+    {
+        $user = User::factory()->create(['email_verified_at' => now()]);
+        $logged = false;
+        \Illuminate\Support\Facades\Log::listen(function ($event) use (&$logged) {
+            if (str_contains($event->message, '[UOM OTP]')) {
+                $logged = true;
+            }
+        });
+
+        app(PhoneOtpService::class)->send($user, '0912345678');
+
+        $this->assertFalse($logged);
     }
 
     public function test_expired_otp_is_rejected(): void
