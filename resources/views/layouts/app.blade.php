@@ -30,7 +30,7 @@
         Bỏ qua tới nội dung chính
     </a>
 
-    <header class="sticky top-0 z-40 border-b border-line/80 bg-paper/90 backdrop-blur-md">
+    <header class="sticky top-0 z-40 border-b border-line/70 bg-paper/80 shadow-[0_1px_0_rgb(255_255_255/0.7)_inset] backdrop-blur-xl">
         <div class="uom-container flex h-16 items-center gap-3">
             <a href="{{ route('feed') }}" class="flex items-center gap-2 rounded-2xl px-1 py-1 text-lg font-bold tracking-tight text-ink hover:text-coral-600">
                 <span aria-hidden="true" class="grid h-9 w-9 place-items-center rounded-2xl bg-sprout-100 text-xl">🌱</span>
@@ -82,8 +82,17 @@
         </div>
     </header>
 
-    <main id="main" class="flex-1 py-6 sm:py-8">
-        <div class="uom-container">
+    <main id="main" class="relative flex-1 py-6 sm:py-8">
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-0 hidden select-none overflow-hidden min-[1400px]:block">
+            <span class="uom-sprig uom-float left-[2.5%] top-[18%] text-5xl">🌿</span>
+            <span class="uom-sprig right-[2.5%] top-[24%] text-5xl [animation-delay:-2s]">🌱</span>
+            <span class="uom-sprig left-[3.5%] top-[58%] text-4xl [animation-delay:-4s]">🍃</span>
+            <span class="uom-sprig right-[3.5%] top-[66%] text-4xl [animation-delay:-1s]">🌼</span>
+            <span class="uom-sprig left-[6%] top-[40%] text-2xl opacity-40 [animation-delay:-3s]">✨</span>
+            <span class="uom-sprig right-[6%] top-[46%] text-2xl opacity-40 [animation-delay:-5s]">✨</span>
+        </div>
+
+        <div class="uom-container relative">
             @if (session('status'))
                 <x-ui.alert variant="success" class="mb-5">{{ session('status') }}</x-ui.alert>
             @endif

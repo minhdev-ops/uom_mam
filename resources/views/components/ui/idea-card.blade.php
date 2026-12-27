@@ -6,7 +6,7 @@
     $fork = $idea->fork ?? null;
 @endphp
 
-<article {{ $attributes->merge(['class' => 'group relative flex h-full flex-col gap-3 rounded-3xl border border-line bg-white p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-coral-200 hover:shadow-pop']) }}>
+<article {{ $attributes->merge(['class' => 'group relative flex h-full min-w-0 flex-col gap-3 rounded-3xl border border-line bg-white p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-coral-200 hover:shadow-pop']) }}>
     <div class="flex flex-wrap items-center gap-2">
         <x-ui.badge :color="$progress->color()">
             <span aria-hidden="true">{{ $progress->emoji() }}</span> {{ $progress->label() }}
@@ -17,7 +17,7 @@
         @endif
 
         @if ($fork && $fork->parent)
-            <x-ui.badge color="berry">Fork từ {{ $fork->parent->title }}</x-ui.badge>
+            <x-ui.badge color="berry" class="max-w-full"><span class="truncate">Fork từ {{ $fork->parent->title }}</span></x-ui.badge>
         @endif
 
         @foreach ($idea->tags as $tag)
@@ -25,13 +25,13 @@
         @endforeach
     </div>
 
-    <h3 class="text-lg font-bold leading-snug text-ink">
+    <h3 class="break-words text-lg font-bold leading-snug text-ink">
         <a href="{{ $idea->url() }}" class="after:absolute after:inset-0 focus:outline-none">
             {{ $idea->title }}
         </a>
     </h3>
 
-    <p class="text-sm leading-relaxed text-ink-soft">
+    <p class="break-words text-sm leading-relaxed text-ink-soft">
         {{ $idea->excerpt(160) }}
     </p>
 
