@@ -62,6 +62,6 @@ class ForkController extends Controller
         }
 
         return redirect()->route('ideas.show', $published->public_id.'-'.$published->slug)
-            ->with('status', '🎉 Bản Fork đã được xuất bản!');
+            ->with('status', '📨 Bản Fork đã gửi kiểm duyệt. Cây phát triển sẽ cập nhật khi bài được duyệt.');
     }
 }

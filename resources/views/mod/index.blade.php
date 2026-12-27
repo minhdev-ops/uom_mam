@@ -17,6 +17,46 @@
             </p>
         </header>
 
+        <section aria-labelledby="pending-title">
+            <h2 id="pending-title" class="mb-3 text-base font-bold text-ink">⏳ Bài chờ duyệt <span class="text-ink-faint">({{ $pendingIdeas->count() }})</span></h2>
+
+            @forelse ($pendingIdeas as $pendingIdea)
+                <article class="mb-3 rounded-3xl border border-butter-200 bg-white p-4 shadow-soft">
+                    <div class="flex flex-wrap items-center gap-2 text-xs text-ink-faint">
+                        <span class="text-ink-faint">{{ $pendingIdea->is_anonymous ? '🕶️ Ẩn danh (tác giả thật bên dưới)' : '👤 '.$pendingIdea->author?->displayName() }}</span>
+                        @if ($pendingIdea->is_anonymous)
+                            <span class="text-xs">— {{ $pendingIdea->author?->displayName() }} ({{ $pendingIdea->author?->email }})</span>
+                        @endif
+                        <time class="ml-auto" datetime="{{ $pendingIdea->updated_at?->toIso8601String() }}">{{ $pendingIdea->updated_at?->diffForHumans(short: true) }}</time>
+                    </div>
+
+                    <a class="uom-link mt-1 block font-semibold" href="{{ $pendingIdea->url() }}">{{ $pendingIdea->title }}</a>
+                    @foreach ($pendingIdea->tags as $pendingTag)
+                        <x-ui.tag-pill>{{ $pendingTag->name }}</x-ui.tag-pill>
+                    @endforeach
+                    <p class="mt-2 text-sm text-ink-soft">{{ \Illuminate\Support\Str::limit((string) $pendingIdea->problem, 220) }}</p>
+
+                    <div class="mt-3 flex flex-wrap items-start gap-2">
+                        <form method="POST" action="{{ route('mod.ideas.approve', $pendingIdea) }}">
+                            @csrf
+                            <x-ui.button type="submit" variant="sprout" size="sm">✓ Duyệt đăng bài</x-ui.button>
+                        </form>
+
+                        <details class="flex-1">
+                            <summary class="cursor-pointer text-sm text-coral-700">Trả về nháp cho tác giả sửa…</summary>
+                            <form method="POST" action="{{ route('mod.ideas.reject', $pendingIdea) }}" class="mt-2 flex flex-wrap items-end gap-2">
+                                @csrf
+                                <input name="reason" required minlength="5" maxlength="255" placeholder="Lý do trả bài (bắt buộc, tác giả sẽ thấy)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
+                                <x-ui.button type="submit" variant="secondary" size="sm">Trả về nháp</x-ui.button>
+                            </form>
+                        </details>
+                    </div>
+                </article>
+            @empty
+                <x-ui.empty-state icon="🌿" title="Không có bài nào chờ duyệt" description="Bài mới người dùng gửi sẽ xuất hiện ở đây." />
+            @endforelse
+        </section>
+
         <section aria-labelledby="reports-title">
             <h2 id="reports-title" class="mb-3 text-base font-bold text-ink">🚩 Báo cáo chờ xử lý <span class="text-ink-faint">({{ $reports->count() }})</span></h2>
 
@@ -113,7 +153,7 @@
 
             @forelse ($hiddenIdeas as $hiddenIdea)
                 <article class="mb-3 rounded-3xl border border-line bg-white p-4 shadow-soft">
-                    <a class="uom-link font-semibold" href="{{ $hiddenIdea->pageUrl() }}">{{ $hiddenIdea->title }}</a>
+                    <a class="uom-link font-semibold" href="{{ $hiddenIdea->url() }}">{{ $hiddenIdea->title }}</a>
                     <p class="text-xs text-ink-faint">của {{ $hiddenIdea->author?->displayName() }}</p>
 
                     <div class="mt-3 flex flex-wrap items-start gap-3">

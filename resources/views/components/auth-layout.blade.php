@@ -1,7 +1,6 @@
 @props(['heading', 'lead' => null])
 
-<div class="uom-container">
-    <div class="mx-auto grid max-w-5xl gap-6 md:grid-cols-2 md:items-stretch">
+<div class="mx-auto grid max-w-5xl gap-6 md:grid-cols-2 md:items-stretch">
         <aside class="uom-dots hidden flex-col justify-between rounded-3xl border border-coral-100 bg-gradient-to-br from-sprout-50 via-paper-2 to-coral-50 p-8 md:flex">
             <div class="flex items-center gap-2 text-lg font-bold text-ink">
                 <span aria-hidden="true" class="grid h-9 w-9 place-items-center rounded-2xl bg-white text-xl shadow-soft">🌱</span>
@@ -33,4 +32,3 @@
             {{ $slot }}
         </div>
     </div>
-</div>

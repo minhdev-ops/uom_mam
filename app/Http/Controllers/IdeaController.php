@@ -159,6 +159,14 @@ class IdeaController extends Controller
             'idea' => $idea->load('tags'),
             'tags' => Tag::where('is_active', true)->orderBy('name')->get(),
             'isNew' => false,
+            'rejectReason' => $idea->state === IdeaState::Draft
+                ? \App\Models\ModerationLog::query()
+                    ->where('target_type', 'idea')
+                    ->where('target_id', $idea->id)
+                    ->where('action', 'idea.reject')
+                    ->latest('created_at')
+                    ->value('reason')
+                : null,
         ]);
     }
 
@@ -176,6 +184,7 @@ class IdeaController extends Controller
             'tag_ids.*' => ['integer', 'exists:tags,id'],
             'lock_version' => ['required', 'integer', 'min:0'],
             'autosave' => ['nullable', 'boolean'],
+            'is_anonymous' => ['nullable', 'boolean'],
         ]);
 
         try {
@@ -221,7 +230,7 @@ class IdeaController extends Controller
         $published = $result['idea'];
 
         return redirect()->route('ideas.show', $published->public_id.'-'.$published->slug)
-            ->with('status', '🎉 Ý tưởng đã được xuất bản!');
+            ->with('status', '📨 Đã gửi bài cho kiểm duyệt viên duyệt. Bài sẽ hiện trên Ươm sau khi được duyệt.');
     }
 
     public function progress(Request $request, Idea $idea, ChangeProgress $change): RedirectResponse

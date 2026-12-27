@@ -60,8 +60,10 @@
                             <span class="hidden max-w-28 truncate sm:inline">{{ auth()->user()->name }}</span>
                             <span aria-hidden="true" class="text-ink-faint">▾</span>
                         </summary>
-                        <div class="absolute right-0 z-50 mt-2 w-52 rounded-2xl border border-line bg-white p-2 shadow-pop">
+                        <div class="absolute right-0 z-50 mt-2 w-56 rounded-2xl border border-line bg-white p-2 shadow-pop">
                             <div class="px-3 py-2 text-xs text-ink-faint">{{ '@'.auth()->user()->username }} · {{ auth()->user()->role->label() }}</div>
+                            <a href="{{ route('profile.edit') }}" class="block rounded-xl px-3 py-2 text-sm hover:bg-coral-50">👤 Hồ sơ của tôi</a>
+                            <a href="{{ route('settings.edit') }}" class="block rounded-xl px-3 py-2 text-sm hover:bg-coral-50">⚙️ Cài đặt</a>
                             @if (auth()->user()->isStaff())
                                 <a href="{{ route('mod.index') }}" class="block rounded-xl px-3 py-2 text-sm hover:bg-coral-50 sm:hidden">Kiểm duyệt</a>
                                 <a href="/admin" class="block rounded-xl px-3 py-2 text-sm hover:bg-coral-50 md:hidden">Quản trị</a>
@@ -95,9 +97,9 @@
                     </ul>
                 </x-ui.alert>
             @endif
-        </div>
 
-        @yield('content')
+            @yield('content')
+        </div>
     </main>
 
     <footer class="mt-10 border-t border-line/80 py-6 text-center text-xs text-ink-faint">

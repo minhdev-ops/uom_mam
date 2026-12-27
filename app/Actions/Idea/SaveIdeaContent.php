@@ -29,6 +29,10 @@ class SaveIdeaContent
             throw new DomainException('Bài đang bị ẩn hoặc đã xoá nên không sửa được.');
         }
 
+        if ($idea->state === IdeaState::Pending) {
+            throw new DomainException('Bài đang chờ kiểm duyệt nên chưa sửa được.');
+        }
+
         $lockVersion = $expectedLockVersion ?? $idea->lock_version;
 
         return DB::transaction(function () use ($idea, $data, $lockVersion) {
@@ -44,6 +48,7 @@ class SaveIdeaContent
                 'solution' => isset($data['solution']) ? trim((string) $data['solution']) : $fresh->solution,
                 'audience' => isset($data['audience']) ? trim((string) $data['audience']) : $fresh->audience,
                 'product_url' => array_key_exists('product_url', $data) ? ($data['product_url'] ?: null) : $fresh->product_url,
+                'is_anonymous' => array_key_exists('is_anonymous', $data) ? (bool) $data['is_anonymous'] : $fresh->is_anonymous,
             ];
 
             $normalized = $this->normalizer->normalize($payload);
@@ -57,6 +62,7 @@ class SaveIdeaContent
                     'solution' => $payload['solution'],
                     'audience' => $payload['audience'],
                     'product_url' => $payload['product_url'],
+                    'is_anonymous' => $payload['is_anonymous'],
                     'slug' => $normalized['slug'] ?: $fresh->slug,
                     'content_hash' => $normalized['content_hash'],
                     'search_text' => $normalized['search_text'],

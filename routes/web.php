@@ -6,7 +6,9 @@ use App\Http\Controllers\ForkController;
 use App\Http\Controllers\IdeaController;
 use App\Http\Controllers\ModController;
 use App\Http\Controllers\PhoneVerificationController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShowcaseController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\VoteController;
@@ -38,6 +40,14 @@ Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
     Route::patch('/ideas/{idea}/progress', [IdeaController::class, 'progress'])->name('ideas.progress');
     Route::delete('/ideas/{idea}', [IdeaController::class, 'destroy'])->name('ideas.destroy');
 
+    Route::get('/ho-so', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/ho-so', [ProfileController::class, 'update'])->name('profile.update');
+
+    Route::get('/cai-dat', [SettingsController::class, 'edit'])->name('settings.edit');
+    Route::patch('/cai-dat/thong-bao', [SettingsController::class, 'updateNotifications'])->name('settings.notifications');
+    Route::patch('/cai-dat/mat-khau', [SettingsController::class, 'updatePassword'])->name('settings.password');
+    Route::delete('/cai-dat/tai-khoan', [SettingsController::class, 'destroy'])->name('settings.destroy');
+
     Route::post('/ideas/{idea}/forks', [ForkController::class, 'store'])->name('ideas.forks.store');
     Route::get('/forks/{idea}/edit', [ForkController::class, 'edit'])->name('forks.edit');
     Route::post('/forks/{idea}/publish', [ForkController::class, 'publish'])->name('forks.publish');
@@ -60,6 +70,8 @@ Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
 
 Route::middleware(['auth'])->prefix('mod')->name('mod.')->group(function () {
     Route::get('/', [ModController::class, 'index'])->name('index');
+    Route::post('/ideas/{idea}/approve', [ModController::class, 'approveIdea'])->name('ideas.approve');
+    Route::post('/ideas/{idea}/reject', [ModController::class, 'rejectIdea'])->name('ideas.reject');
     Route::post('/ideas/{idea}/hide', [ModController::class, 'hideIdea'])->name('ideas.hide');
     Route::post('/ideas/{idea}/restore', [ModController::class, 'restoreIdea'])->name('ideas.restore');
     Route::post('/ideas/{idea}/duplicate', [ModController::class, 'markDuplicate'])->name('ideas.duplicate');

@@ -114,12 +114,28 @@ function composer(root) {
         if (!field) return;
         const max = Number(counter.dataset.max);
         const min = Number(counter.dataset.min ?? 0);
+        const warn = form.querySelector(`[data-counter-warning="${counter.dataset.counter}"]`);
         const update = () => {
             const length = field.value.length;
             counter.textContent = `${length}/${max}`;
-            const bad = length > max || (length > 0 && length < min);
+            const tooShort = length < min;
+            const tooLong = length > max;
+            const bad = tooLong || (length > 0 && tooShort);
             counter.classList.toggle('text-coral-600', bad);
             counter.classList.toggle('font-semibold', bad);
+            if (warn) {
+                if (tooShort) {
+                    warn.textContent = length === 0
+                        ? `Cần nhập ít nhất ${min} ký tự (đang chưa có chữ nào).`
+                        : `Còn thiếu ${min - length} ký tự nữa mới đủ tối thiểu ${min} ký tự.`;
+                    warn.classList.remove('hidden');
+                } else if (tooLong) {
+                    warn.textContent = `Vượt quá ${max} ký tự — bớt ${length - max} ký tự để lưu được.`;
+                    warn.classList.remove('hidden');
+                } else {
+                    warn.classList.add('hidden');
+                }
+            }
         };
         field.addEventListener('input', update);
         update();

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Moderation\ApproveIdea;
 use App\Actions\Moderation\BanUser;
+use App\Actions\Moderation\RejectIdea;
 use App\Actions\Moderation\HideComment;
 use App\Actions\Moderation\HideIdea;
 use App\Actions\Moderation\MarkDuplicate;
@@ -33,6 +35,7 @@ class ModController extends Controller
                 ->latest('created_at')
                 ->limit(50)
                 ->get(),
+            'pendingIdeas' => Idea::query()->where('state', 'pending')->with('author', 'tags')->oldest('updated_at')->limit(50)->get(),
             'hiddenIdeas' => Idea::query()->where('state', 'hidden')->latest('updated_at')->limit(50)->get(),
             'hiddenShowcases' => \App\Models\Showcase::query()->where('state', 'hidden')->with('author')->latest('updated_at')->limit(50)->get(),
             'bannedUsers' => User::query()->whereNotNull('banned_at')->latest('banned_at')->limit(50)->get(),
@@ -65,6 +68,32 @@ class ModController extends Controller
         }
 
         return back()->with('status', 'Đã khôi phục sản phẩm trưng bày.');
+    }
+
+    public function approveIdea(Request $request, Idea $idea, ApproveIdea $action): RedirectResponse
+    {
+        abort_unless(Gate::allows('approve', Idea::class), 403);
+
+        try {
+            $action($idea, $request->user());
+        } catch (DomainException $e) {
+            return back()->withErrors(['approve' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'Đã duyệt bài — bài đã hiện trên Ươm.');
+    }
+
+    public function rejectIdea(Request $request, Idea $idea, RejectIdea $action): RedirectResponse
+    {
+        abort_unless(Gate::allows('approve', Idea::class), 403);
+
+        try {
+            $action($idea, $request->user(), (string) $request->input('reason', ''));
+        } catch (DomainException $e) {
+            return back()->withErrors(['reason' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'Đã trả bài về nháp cho tác giả sửa.');
     }
 
     public function hideIdea(Request $request, Idea $idea, HideIdea $action): RedirectResponse

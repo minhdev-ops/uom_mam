@@ -26,7 +26,7 @@
                 'headline' => $idea->title,
                 'articleBody' => $idea->problem,
                 'datePublished' => $idea->published_at?->toIso8601String(),
-                'author' => ['@type' => 'Person', 'name' => $idea->author?->displayName()],
+                'author' => ['@type' => 'Person', 'name' => $idea->authorLabel()],
                 'interactionStatistic' => [
                     ['@type' => 'InteractionCounter', 'interactionType' => 'https://schema.org/LikeAction', 'userInteractionCount' => $idea->need_count + $idea->feasible_count + $idea->pay_count],
                     ['@type' => 'InteractionCounter', 'interactionType' => 'https://schema.org/CommentAction', 'userInteractionCount' => $idea->comment_count],
@@ -95,12 +95,19 @@
 
                 <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-ink-faint">
                     <span class="inline-flex items-center gap-2">
-                        <x-ui.avatar :name="$idea->author?->name ?? 'Ẩn danh'" size="sm" />
-                        <span class="font-medium text-ink-soft">{{ $idea->author?->displayName() ?? 'Người dùng đã xóa' }}</span>
-                        @if ($idea->author?->username)
-                            <span>{{ '@'.$idea->author->username }}</span>
-                        @endif
+                        <x-ui.avatar :name="$idea->authorLabel()" size="sm" />
+                        <span class="font-medium text-ink-soft">{{ $idea->authorLabel() }}</span>
+                        @unless ($idea->is_anonymous)
+                            @if ($idea->author?->username)
+                                <span>{{ '@'.$idea->author->username }}</span>
+                            @endif
+                        @endunless
                     </span>
+                    @unless ($idea->is_anonymous)
+                        @if (filled($idea->author?->bio))
+                            <span class="min-w-0 truncate text-xs text-ink-faint" title="{{ $idea->author->bio }}">“{{ $idea->author->bio }}”</span>
+                        @endif
+                    @endunless
                     @if ($idea->published_at)
                         <time datetime="{{ $idea->published_at->toIso8601String() }}">đăng {{ $idea->published_at->diffForHumans() }}</time>
                     @endif
@@ -212,7 +219,7 @@
                                 @if ($directFork->child)
                                     <li>
                                         <a class="uom-link" href="{{ $directFork->child->url() }}">{{ $directFork->child->title }}</a>
-                                        <span class="text-xs text-ink-faint">— {{ $directFork->child->author?->displayName() }}</span>
+                                        <span class="text-xs text-ink-faint">— {{ $directFork->child->authorLabel() }}</span>
                                     </li>
                                 @endif
                             @endforeach

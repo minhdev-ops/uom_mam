@@ -2,8 +2,10 @@
 
 namespace App\Filament\Resources\Ideas;
 
+use App\Actions\Moderation\ApproveIdea;
 use App\Actions\Moderation\HideIdea;
 use App\Actions\Moderation\MarkDuplicate;
+use App\Actions\Moderation\RejectIdea;
 use App\Actions\Moderation\RestoreIdea;
 use App\Actions\Moderation\ToggleCommentsLock;
 use App\Enums\IdeaState;
@@ -49,6 +51,7 @@ class IdeaResource extends Resource
         return $schema->components([
             \Filament\Infolists\Components\TextEntry::make('title')->label('Tiêu đề')->columnSpanFull(),
             \Filament\Infolists\Components\TextEntry::make('author.name')->label('Tác giả'),
+            \Filament\Infolists\Components\TextEntry::make('is_anonymous')->label('Ẩn danh')->formatStateUsing(fn ($state) => $state ? '🕶️ Có' : 'Không'),
             \Filament\Infolists\Components\TextEntry::make('state')->label('Hiển thị')->formatStateUsing(fn ($state) => $state instanceof IdeaState ? $state->label() : IdeaState::from((string) $state)->label()),
             \Filament\Infolists\Components\TextEntry::make('progress_status')->label('Tiến độ')->formatStateUsing(fn ($state) => ($s = $state instanceof ProgressStatus ? $state : ProgressStatus::from((string) $state))->emoji().' '.$s->label()),
             \Filament\Infolists\Components\TextEntry::make('tags.name')->label('Tag')->badge()->placeholder('—'),
@@ -72,7 +75,7 @@ class IdeaResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('title')->label('Tiêu đề')->searchable()->limit(50)->wrap()->width('18rem'),
-                TextColumn::make('author.name')->label('Tác giả')->searchable(),
+                TextColumn::make('author.name')->label('Tác giả')->searchable()->formatStateUsing(fn ($state, Idea $record) => $record->is_anonymous ? '🕶️ Ẩn danh' : $state),
                 TextColumn::make('state')->label('Hiển thị')->badge()->formatStateUsing(fn ($state) => $state instanceof IdeaState ? $state->label() : IdeaState::from((string) $state)->label())->color(fn ($state) => ($state instanceof IdeaState ? $state : IdeaState::from((string) $state))->color()),
                 TextColumn::make('progress_status')->label('Tiến độ')->badge()->formatStateUsing(fn ($state) => ($s = $state instanceof ProgressStatus ? $state : ProgressStatus::from((string) $state))->emoji().' '.$s->label())->color(fn ($state) => ($state instanceof ProgressStatus ? $state : ProgressStatus::from((string) $state))->color()),
                 TextColumn::make('need_count')->label('🙋')->numeric()->sortable(),
@@ -89,6 +92,24 @@ class IdeaResource extends Resource
             ])
             ->recordActions([
                 ViewAction::make()->label('Xem'),
+                Action::make('approve')
+                    ->label('Duyệt đăng')
+                    ->icon('heroicon-o-check-circle')
+                    ->color('success')
+                    ->visible(fn (Idea $record) => $record->state === IdeaState::Pending && auth()->user()?->isStaff())
+                    ->requiresConfirmation()
+                    ->action(function (Idea $record) {
+                        app(ApproveIdea::class)($record, auth()->user());
+                    }),
+                Action::make('reject')
+                    ->label('Trả về nháp')
+                    ->icon('heroicon-o-arrow-uturn-left')
+                    ->color('warning')
+                    ->visible(fn (Idea $record) => $record->state === IdeaState::Pending && auth()->user()?->isStaff())
+                    ->schema([Textarea::make('reason')->label('Lý do trả bài')->required()->minLength(5)->maxLength(255)])
+                    ->action(function (Idea $record, array $data) {
+                        app(RejectIdea::class)($record, auth()->user(), $data['reason']);
+                    }),
                 Action::make('hide')
                     ->label('Ẩn bài')
                     ->icon('heroicon-o-eye-slash')

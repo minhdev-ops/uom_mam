@@ -43,7 +43,7 @@ class IdeaPolicy
 
     public function publish(User $user, Idea $idea): bool
     {
-        return $user->id === $idea->author_id && $user->canWrite();
+        return $user->id === $idea->author_id && $user->canWrite() && $idea->state === IdeaState::Draft;
     }
 
     public function fork(User $user, Idea $idea): bool
@@ -69,6 +69,11 @@ class IdeaPolicy
 
     /** BR-A2: Moderator/Admin chỉ ẩn hoặc khôi phục, không sửa nội dung. */
     public function moderate(User $user): bool
+    {
+        return $user->isStaff() && ! $user->isBanned();
+    }
+
+    public function approve(User $user): bool
     {
         return $user->isStaff() && ! $user->isBanned();
     }

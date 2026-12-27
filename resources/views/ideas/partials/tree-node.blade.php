@@ -16,7 +16,7 @@
         <a href="{{ $node->url() }}" class="mt-1 block font-semibold text-ink hover:text-coral-600">
             {{ $node->title ?? 'Ý tưởng chưa có tiêu đề' }}
         </a>
-        <p class="text-xs text-ink-faint">{{ $node->author?->displayName() ?? 'Người dùng đã xóa' }}</p>
+        <p class="text-xs text-ink-faint">{{ $node->authorLabel() }}</p>
         @if ($fork && $fork->change_summary)
             <p class="mt-1 text-sm text-ink-soft">🔁 {{ $fork->change_summary }}</p>
         @endif

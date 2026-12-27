@@ -10,7 +10,6 @@ use App\Models\IdeaRevision;
 use App\Models\User;
 use App\Services\ContentNormalizer;
 use App\Services\DuplicateDetector;
-use App\Notifications\ForkPublished;
 use Illuminate\Support\Facades\DB;
 
 class PublishFork
@@ -33,7 +32,7 @@ class PublishFork
             throw new DomainException('Chỉ người tạo nháp Fork mới được xuất bản.');
         }
 
-        if ($child->state === IdeaState::Published) {
+        if ($child->state === IdeaState::Published || $child->state === IdeaState::Pending) {
             return $child;
         }
 
@@ -62,7 +61,7 @@ class PublishFork
                 ->where('id', $child->id)
                 ->where('state', IdeaState::Draft->value)
                 ->update([
-                    'state' => IdeaState::Published->value,
+                    'state' => IdeaState::Pending->value,
                     'published_at' => now(),
                     'content_version' => 1,
                     'content_hash' => $normalized['content_hash'],
@@ -86,28 +85,11 @@ class PublishFork
 
             DB::table('idea_forks')
                 ->where('child_idea_id', $child->id)
-                ->update(['change_summary' => $changeSummary, 'published_at' => DB::raw('now()')]);
-
-            DB::table('ideas')->where('id', $parent->id)->increment('fork_count');
+                ->update(['change_summary' => $changeSummary]);
 
             return $child->refresh();
         });
 
-        $this->notifyParentAuthor($published, $fork, $user);
-
         return $published;
-    }
-
-    private function notifyParentAuthor(Idea $child, IdeaFork $fork, User $actor): void
-    {
-        if (! config('uom.notify_on_comment')) {
-            return;
-        }
-
-        $parentAuthor = Idea::query()->whereKey($fork->parent_idea_id)->first()?->author;
-
-        if ($parentAuthor !== null && $parentAuthor->id !== $actor->id && $parentAuthor->email !== null) {
-            DB::afterCommit(fn () => $parentAuthor->notify(new ForkPublished($child, $actor)));
-        }
     }
 }

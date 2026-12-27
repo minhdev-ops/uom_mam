@@ -16,6 +16,7 @@ class ModerationStatsWidget extends StatsOverviewWidget
     protected function getStats(): array
     {
         return [
+            Stat::make('Chờ duyệt', Idea::where('state', IdeaState::Pending)->count())->color('warning'),
             Stat::make('Ý tưởng đã xuất bản', Idea::where('state', IdeaState::Published)->count())->color('success'),
             Stat::make('Đang ẩn', Idea::where('state', IdeaState::Hidden)->count())->color('warning'),
             Stat::make('Báo cáo chờ xử lý', Report::where('status', 'open')->count())->color('danger'),

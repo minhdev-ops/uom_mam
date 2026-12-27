@@ -37,8 +37,8 @@
 
     <div class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line/70 pt-3 text-xs text-ink-faint">
         <span class="inline-flex items-center gap-1.5">
-            <x-ui.avatar :name="$idea->author?->name ?? 'Ẩn danh'" size="sm" />
-            <span class="font-medium text-ink-soft">{{ $idea->author?->displayName() ?? 'Người dùng đã xóa' }}</span>
+            <x-ui.avatar :name="$idea->authorLabel()" size="sm" />
+            <span class="font-medium text-ink-soft">{{ $idea->authorLabel() }}</span>
         </span>
 
         <span class="inline-flex items-center gap-1" title="Nhu cầu">🙋 {{ $idea->need_count }}</span>

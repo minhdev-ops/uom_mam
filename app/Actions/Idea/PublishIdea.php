@@ -26,7 +26,7 @@ class PublishIdea
             throw new DomainException('Chỉ chủ bài mới được xuất bản.');
         }
 
-        if ($idea->state === IdeaState::Published) {
+        if ($idea->state === IdeaState::Published || $idea->state === IdeaState::Pending) {
             return ['idea' => $idea, 'duplicate_of' => null];
         }
 
@@ -51,7 +51,7 @@ class PublishIdea
                     ->where('id', $idea->id)
                     ->where('state', IdeaState::Draft->value)
                     ->update([
-                        'state' => IdeaState::Published->value,
+                        'state' => IdeaState::Pending->value,
                         'published_at' => now(),
                         'content_version' => 1,
                         'content_hash' => $normalized['content_hash'],
@@ -80,7 +80,7 @@ class PublishIdea
                 $existing = Idea::query()
                     ->where('author_id', $idea->author_id)
                     ->where('content_hash', $normalized['content_hash'])
-                    ->where('state', IdeaState::Published)
+                    ->whereIn('state', [IdeaState::Pending, IdeaState::Published])
                     ->first();
 
                 return ['idea' => $idea->refresh(), 'duplicate_of' => $existing];

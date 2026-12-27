@@ -24,6 +24,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'google_id',
         'role',
         'terms_accepted_at',
+        'notify_email',
+        'bio',
     ];
 
     protected $hidden = ['password', 'remember_token', 'google_id'];
@@ -35,6 +37,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'phone_verified_at' => 'datetime',
             'banned_at' => 'datetime',
             'terms_accepted_at' => 'datetime',
+            'notify_email' => 'boolean',
             'password' => 'hashed',
             'role' => UserRole::class,
         ];

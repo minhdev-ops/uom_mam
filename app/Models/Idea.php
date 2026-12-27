@@ -34,6 +34,7 @@ class Idea extends Model
         'search_text',
         'duplicate_of_id',
         'comments_locked',
+        'is_anonymous',
     ];
 
     protected function casts(): array
@@ -44,6 +45,7 @@ class Idea extends Model
             'published_at' => 'datetime',
             'deleted_at' => 'datetime',
             'comments_locked' => 'boolean',
+            'is_anonymous' => 'boolean',
             'content_version' => 'integer',
             'lock_version' => 'integer',
         ];
@@ -129,6 +131,15 @@ class Idea extends Model
     public function isDraft(): bool
     {
         return $this->state === IdeaState::Draft;
+    }
+
+    public function authorLabel(): string
+    {
+        if ($this->is_anonymous) {
+            return 'Ẩn danh';
+        }
+
+        return $this->author?->displayName() ?? 'Người dùng đã xóa';
     }
 
     public function url(): string
