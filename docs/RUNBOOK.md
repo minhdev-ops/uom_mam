@@ -76,11 +76,13 @@ GOOGLE_CLIENT_SECRET=...
 GOOGLE_REDIRECT_URI=https://<ten-mien>/auth/google/callback
 ```
 
-Tạo tài khoản admin đầu tiên:
+Tạo tài khoản admin đầu tiên: điền `ADMIN_EMAIL` + `ADMIN_PASSWORD` (>= 12 ký tự, có hoa/thường/số) vào `.env` rồi chạy
 
 ```bash
-php artisan tinker --execute="App\Models\User::create(['name'=>'Admin','username'=>'admin','email'=>'admin@<ten-mien>','password'=>Str::random(24),'role'=>App\Enums\UserRole::Admin,'email_verified_at'=>now()]);"
+php artisan uom:ensure-admin     # chỉ tạo khi email chưa tồn tại
 ```
+
+Sau lần deploy đầu, xoá `ADMIN_PASSWORD` khỏi `.env`. Đổi mật khẩu về sau bằng `php artisan uom:set-staff-password <email>` hoặc trang `/mod/mat-khau`.
 
 ## 4. Deploy và rollback
 

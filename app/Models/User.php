@@ -37,6 +37,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'phone_verified_at' => 'datetime',
             'banned_at' => 'datetime',
             'terms_accepted_at' => 'datetime',
+            'password_changed_at' => 'datetime',
             'notify_email' => 'boolean',
             'password' => 'hashed',
             'role' => UserRole::class,
@@ -92,6 +93,13 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function displayName(): string
     {
         return $this->name ?? 'Người dùng đã xóa';
+    }
+
+    /** BR-A5: mật khẩu quản trị cần mạnh; quá 180 ngày thì nhắc đổi. */
+    public function passwordIsStale(): bool
+    {
+        return $this->password_changed_at === null
+            || $this->password_changed_at->lt(now()->subDays(180));
     }
 
     public function canAccessPanel(Panel $panel): bool

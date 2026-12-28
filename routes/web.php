@@ -82,6 +82,8 @@ Route::middleware(['auth', 'verified'])->prefix('mod')->name('mod.')->group(func
     Route::post('/users/{user}/ban', [ModController::class, 'banUser'])->name('users.ban');
     Route::post('/users/{user}/unban', [ModController::class, 'unbanUser'])->name('users.unban');
     Route::post('/reports/{report}/resolve', [ModController::class, 'resolveReport'])->name('reports.resolve');
+    Route::get('/mat-khau', [\App\Http\Controllers\StaffPasswordController::class, 'edit'])->name('password.edit');
+    Route::patch('/mat-khau', [\App\Http\Controllers\StaffPasswordController::class, 'update'])->name('password.update');
 });
 
 require __DIR__.'/auth.php';

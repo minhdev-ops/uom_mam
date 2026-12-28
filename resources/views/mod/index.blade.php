@@ -14,7 +14,14 @@
             <p class="mt-1 text-sm text-ink-soft">
                 Mọi thao tác ẩn, khôi phục, khoá tài khoản đều ghi vào nhật ký kèm lý do.
                 <a class="uom-link" href="{{ \Filament\Facades\Filament::getUrl() }}">Mở trang quản trị đầy đủ →</a>
+                · <a class="uom-link" href="{{ route('mod.password.edit') }}">Đổi mật khẩu quản trị</a>
             </p>
+            @if (auth()->user()->passwordIsStale())
+                <div class="mt-3 rounded-2xl border border-butter-100 bg-butter-50 px-4 py-3 text-sm text-butter-700" role="alert">
+                    🔐 Mật khẩu quản trị chưa được đổi trong 6 tháng (hoặc chưa từng đổi).
+                    <a class="uom-link font-semibold" href="{{ route('mod.password.edit') }}">Đổi mật khẩu ngay →</a>
+                </div>
+            @endif
         </header>
 
         <section aria-labelledby="pending-title">

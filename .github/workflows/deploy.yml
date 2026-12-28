@@ -127,6 +127,7 @@ jobs:
           cd "$DEPLOY_PATH"
           composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
           php artisan migrate --force
+          php artisan uom:ensure-admin
           php artisan storage:link || true
           php artisan config:cache
           php artisan route:cache

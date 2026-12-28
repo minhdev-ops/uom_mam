@@ -41,6 +41,13 @@
 
         <section class="rounded-3xl border border-line bg-white p-5 shadow-soft sm:p-6">
             <h2 class="text-base font-bold text-ink">🔑 Đổi mật khẩu</h2>
+            @if ($user->isStaff())
+                <p class="mt-2 rounded-2xl border border-coral-100 bg-coral-50 px-4 py-3 text-sm text-coral-700">
+                    Tài khoản quản trị nên đổi mật khẩu tại
+                    <a class="uom-link font-semibold" href="{{ route('mod.password.edit') }}">trang mật khẩu quản trị</a>
+                    (yêu cầu mật khẩu mạnh hơn).
+                </p>
+            @endif
             @if ($user->password === null)
                 <p class="mt-2 rounded-2xl bg-paper-2 px-4 py-3 text-sm text-ink-soft">
                     Tài khoản của bạn đăng nhập bằng Google nên chưa có mật khẩu để đổi.
