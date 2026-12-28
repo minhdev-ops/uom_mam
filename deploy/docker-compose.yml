@@ -1,5 +1,6 @@
-# Mẫu: chạy Postgres cho app Laravel. Thay <ten-du-an> rồi `docker compose up -d`.
-# Biến bắt buộc dùng ${VAR:?phai set} · cổng chỉ mở loopback · dữ liệu là volume ra ngoài.
+# Production stack cho Coolify (build_pack=dockercompose, base_directory=/deploy).
+# Chỉ prod: app (nginx + php-fpm) + postgres. Không mailpit, không publish cổng ra host.
+# Biến bắt buộc dùng ${VAR:?phai set} · dữ liệu (postgres + storage) bind mount ra ngoài.
 
 name: uom
 
@@ -9,15 +10,15 @@ services:
     container_name: uom-db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${DB_DATABASE:?phai set trong .env}
-      POSTGRES_USER: ${DB_USERNAME:?phai set trong .env}
+      POSTGRES_DB: ${DB_DATABASE:-uom}
+      POSTGRES_USER: ${DB_USERNAME:-uom}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?phai set trong .env}
-    ports:
-      - "127.0.0.1:5433:5432"
     volumes:
       - ./postgres/data:/var/lib/postgresql/data
+    networks:
+      - uom
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-uom} -d ${DB_DATABASE:-uom}"]
       interval: 10s
       timeout: 5s
       retries: 12
@@ -25,13 +26,78 @@ services:
       driver: json-file
       options: { max-size: "10m", max-file: "2" }
 
-  mailpit:
-    image: axllent/mailpit:latest
-    container_name: uom-mailpit
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/app/Dockerfile
+    image: uom-app:latest
+    container_name: uom-app
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:1025:1025"
-      - "127.0.0.1:8025:8025"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_NAME: ${APP_NAME:-Uom}
+      APP_ENV: production
+      APP_KEY: ${APP_KEY:?phai set trong .env}
+      APP_DEBUG: "false"
+      APP_URL: https://uom.aguphy.id.vn
+      APP_LOCALE: vi
+      LOG_CHANNEL: stack
+      LOG_LEVEL: warning
+
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_DATABASE: ${DB_DATABASE:-uom}
+      DB_USERNAME: ${DB_USERNAME:-uom}
+      DB_PASSWORD: ${DB_PASSWORD:?phai set trong .env}
+
+      SESSION_DRIVER: database
+      SESSION_SECURE_COOKIE: "true"
+      QUEUE_CONNECTION: database
+      CACHE_STORE: database
+      FILESYSTEM_DISK: local
+
+      MAIL_MAILER: smtp
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SCHEME: ${MAIL_SCHEME:-tls}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-no-reply@uom.aguphy.id.vn}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Uom}
+
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-https://uom.aguphy.id.vn/auth/google/callback}
+
+      REQUIRE_PHONE_OTP: ${REQUIRE_PHONE_OTP:-false}
+      PHONE_OTP_LOG_CODE: ${PHONE_OTP_LOG_CODE:-false}
+
+      UOM_SIMILARITY_THRESHOLD: ${UOM_SIMILARITY_THRESHOLD:-0.35}
+      UOM_FORK_SIMILARITY_MAX: ${UOM_FORK_SIMILARITY_MAX:-0.9}
+      UOM_MAX_FORK_DEPTH: ${UOM_MAX_FORK_DEPTH:-10}
+      UOM_NOTIFY_ON_COMMENT: ${UOM_NOTIFY_ON_COMMENT:-true}
+    volumes:
+      # Upload + log nằm ngoài container để không mất khi redeploy
+      - ./app/storage:/app/storage
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.uom-http.entrypoints=http"
+      - "traefik.http.routers.uom-http.middlewares=redirect-to-https"
+      - "traefik.http.routers.uom-http.rule=Host(`uom.aguphy.id.vn`)"
+      - "traefik.http.routers.uom-https.entrypoints=https"
+      - "traefik.http.routers.uom-https.rule=Host(`uom.aguphy.id.vn`)"
+      - "traefik.http.routers.uom-https.service=uom-app"
+      - "traefik.http.routers.uom-https.tls.certresolver=letsencrypt"
+      - "traefik.http.services.uom-app.loadbalancer.server.port=8080"
+    networks:
+      - uom
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "2" }
+
+networks:
+  uom:
+    name: uom-network
