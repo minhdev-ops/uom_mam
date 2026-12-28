@@ -24,10 +24,16 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
+        $path = trim((string) config('uom.admin_path'), '/');
+
+        if (! preg_match('#^[a-z0-9][a-z0-9\-]{5,60}$#', $path)) {
+            $path = 'admin';
+        }
+
         return $panel
             ->default()
             ->id('admin')
-            ->path('admin')
+            ->path($path)
             ->login()
             ->colors([
                 'primary' => Color::Amber,

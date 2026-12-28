@@ -15,6 +15,7 @@
 | Queue | `QUEUE_CONNECTION=database` (`php artisan queue:work`) |
 | Scheduler | cron chạy `php artisan schedule:run` mỗi phút |
 | Health check | `GET /health` (JSON) và `/up` |
+| Admin | đường dẫn riêng theo `ADMIN_PATH` (mặc định `admin`) |
 
 Mật khẩu, khoá: để trong secret manager / `.env` trên server (không commit, không ghi vào đây).
 
@@ -47,6 +48,7 @@ curl -s -o /dev/null -w "%{http_code}\n" https://<ten-mien>/health   # 200
 ## 3. Biến môi trường production bắt buộc
 
 ```
+ADMIN_PATH=quan-tri-uom-<chuoi-rieng>   # đường dẫn admin riêng, chỉ a-z/0-9/gạch ngang
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://<ten-mien>

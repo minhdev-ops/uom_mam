@@ -12,4 +12,5 @@ return [
     'require_phone_otp' => (bool) env('REQUIRE_PHONE_OTP', false),
     'phone_otp_log_code' => (bool) env('PHONE_OTP_LOG_CODE', false),
     'notify_on_comment' => (bool) env('UOM_NOTIFY_ON_COMMENT', true),
+    'admin_path' => env('ADMIN_PATH', 'admin'),
 ];

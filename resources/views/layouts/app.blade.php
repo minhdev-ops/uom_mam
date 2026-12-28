@@ -54,7 +54,7 @@
                     @endif
                     @if (auth()->user()->isStaff())
                         <a href="{{ route('mod.index') }}" class="hidden rounded-xl px-3 py-2 text-sm font-medium text-ink-soft hover:bg-coral-50 sm:inline-flex">Kiểm duyệt</a>
-                        <a href="/admin" class="hidden rounded-xl px-3 py-2 text-sm font-medium text-ink-soft hover:bg-coral-50 md:inline-flex">Quản trị</a>
+                        <a href="{{ \Filament\Facades\Filament::getUrl() }}" class="hidden rounded-xl px-3 py-2 text-sm font-medium text-ink-soft hover:bg-coral-50 md:inline-flex">Quản trị</a>
                     @endif
                     <details class="relative">
                         <summary class="flex cursor-pointer list-none items-center gap-2 rounded-2xl border border-line bg-paper-2 px-2 py-1.5 text-sm font-medium hover:border-coral-200">
@@ -69,7 +69,7 @@
                             <a href="{{ route('settings.edit') }}" class="block rounded-xl px-3 py-2 text-sm hover:bg-coral-50">⚙️ Cài đặt</a>
                             @if (auth()->user()->isStaff())
                                 <a href="{{ route('mod.index') }}" class="block rounded-xl px-3 py-2 text-sm hover:bg-coral-50 sm:hidden">Kiểm duyệt</a>
-                                <a href="/admin" class="block rounded-xl px-3 py-2 text-sm hover:bg-coral-50 md:hidden">Quản trị</a>
+                                <a href="{{ \Filament\Facades\Filament::getUrl() }}" class="block rounded-xl px-3 py-2 text-sm hover:bg-coral-50 md:hidden">Quản trị</a>
                             @endif
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf

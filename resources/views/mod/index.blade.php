@@ -13,7 +13,7 @@
             <h1 class="mt-1 text-2xl font-bold text-ink">Hàng đợi kiểm duyệt</h1>
             <p class="mt-1 text-sm text-ink-soft">
                 Mọi thao tác ẩn, khôi phục, khoá tài khoản đều ghi vào nhật ký kèm lý do.
-                <a class="uom-link" href="/admin">Mở trang quản trị đầy đủ →</a>
+                <a class="uom-link" href="{{ \Filament\Facades\Filament::getUrl() }}">Mở trang quản trị đầy đủ →</a>
             </p>
         </header>
 
