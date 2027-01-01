@@ -28,7 +28,14 @@ class VoteController extends Controller
         abort_if($target === null, 404, 'Tiêu chí không hợp lệ.');
 
         if (Gate::denies('vote', $idea)) {
-            return response()->json(['message' => 'Bạn không thể bình chọn bài này.'], 403);
+            $message = match (true) {
+                $request->user() !== null && ! $request->user()->hasVerifiedEmail() => 'Bạn cần xác minh email trước khi bỏ phiếu.',
+                $request->user() !== null && $request->user()->isBanned() => 'Tài khoản của bạn đang bị khoá nên chưa bỏ phiếu được.',
+                $request->user() !== null && $idea->author_id === $request->user()->id => 'Bạn không thể bỏ phiếu cho ý tưởng của chính mình.',
+                default => 'Bạn không thể bình chọn bài này.',
+            };
+
+            return response()->json(['message' => $message], 403);
         }
 
         $result = $action($idea, $request->user(), $target);

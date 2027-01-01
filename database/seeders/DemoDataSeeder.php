@@ -12,6 +12,8 @@ use App\Models\Tag;
 use App\Models\User;
 use App\Models\Vote;
 use Illuminate\Database\Seeder;
+use App\Services\ContentNormalizer;
+use App\Services\HotScoreService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -59,7 +61,10 @@ class DemoDataSeeder extends Seeder
             ],
         ];
 
+        $normalizer = app(ContentNormalizer::class);
+
         foreach ($seeds as $index => $seed) {
+            $normalized = $normalizer->normalize($seed);
             $idea = Idea::create([
                 'author_id' => $author->id,
                 'client_token' => (string) Str::uuid(),
@@ -72,6 +77,9 @@ class DemoDataSeeder extends Seeder
                 'progress_status' => $seed['progress'],
                 'product_url' => $seed['product_url'] ?? null,
                 'published_at' => now()->subDays(3 - $index),
+                'content_version' => 1,
+                'content_hash' => $normalized['content_hash'],
+                'search_text' => $normalized['search_text'],
             ]);
 
             $idea->tags()->sync($seed['tags']);
@@ -127,17 +135,27 @@ class DemoDataSeeder extends Seeder
         $parent = Idea::where('state', IdeaState::Published)->orderBy('id')->first();
         $parentRevision = $parent->revisions()->first();
 
-        $child = Idea::create([
-            'author_id' => $second->id,
-            'client_token' => (string) Str::uuid(),
+        $childData = [
             'title' => 'Sổ tay dinh dưỡng sinh viên kèm gợi ý mua sắm theo tuần',
-            'slug' => 'so-tay-dinh-duong-sinh-vien-kem-goi-y-mua-sam',
             'problem' => 'Sinh viên ở trọ xa nhà thường ăn uống thất thường vì không biết nấu các món rẻ mà đủ chất. Các app hiện có toàn công thức nguyên liệu đắt tiền, không phù hợp bếp nhỏ và ngân sách eo hẹp.',
             'solution' => 'Sổ tay gợi ý thực đơn theo ngân sách và dụng cụ bếp, đồng thời tạo danh sách mua sắm theo tuần và nhắc giảm lãng phí bằng cách gợi ý món cho nguyên liệu còn thừa. Có chế độ chia sẻ thực đơn với bạn cùng phòng.',
             'audience' => 'Sinh viên, người mới đi làm thuê trọ tại các thành phố lớn.',
+        ];
+        $childNormalized = $normalizer->normalize($childData);
+        $child = Idea::create([
+            'author_id' => $second->id,
+            'client_token' => (string) Str::uuid(),
+            'title' => $childData['title'],
+            'slug' => 'so-tay-dinh-duong-sinh-vien-kem-goi-y-mua-sam',
+            'problem' => $childData['problem'],
+            'solution' => $childData['solution'],
+            'audience' => $childData['audience'],
             'state' => IdeaState::Published,
             'progress_status' => ProgressStatus::Claimed,
             'published_at' => now()->subDay(),
+            'content_version' => 1,
+            'content_hash' => $childNormalized['content_hash'],
+            'search_text' => $childNormalized['search_text'],
         ]);
         $child->tags()->sync([1, 3]);
 
@@ -180,6 +198,8 @@ class DemoDataSeeder extends Seeder
         ]);
 
         $this->seedShowcases($author, $second);
+
+        app(HotScoreService::class)->recompute();
     }
 
     private function seedShowcases(User $author, User $second): void

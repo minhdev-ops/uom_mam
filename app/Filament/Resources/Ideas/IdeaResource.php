@@ -86,7 +86,7 @@ class IdeaResource extends Resource
                 TextColumn::make('published_at')->label('Xuất bản')->dateTime('d/m/Y H:i')->sortable()->placeholder('—'),
             ])
             ->filters([
-                SelectFilter::make('state')->label('Hiển thị')->options(collect(IdeaState::cases())->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all()),
+                SelectFilter::make('state')->label('Trạng thái')->options(collect(IdeaState::cases())->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all()),
                 SelectFilter::make('progress_status')->label('Tiến độ')->options(collect(ProgressStatus::cases())->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all()),
                 SelectFilter::make('tags')->label('Tag')->relationship('tags', 'name')->multiple(),
             ])

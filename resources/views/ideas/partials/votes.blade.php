@@ -4,7 +4,7 @@
     /** @var \App\Models\Idea $idea */
     $counts = $idea->voteCounts();
     $isOwner = auth()->id() === $idea->author_id;
-    $canVote = auth()->check() && ! $isOwner;
+    $canVote = auth()->check() && ! $isOwner && auth()->user()->canWrite();
 @endphp
 
 <div data-vote-box data-idea-id="{{ $idea->id }}" class="rounded-3xl border border-line bg-white p-4 shadow-soft sm:p-5">
@@ -46,6 +46,10 @@
         @else
             @if ($isOwner)
                 Bạn không thể bỏ phiếu cho ý tưởng của chính mình — hãy chờ cộng đồng đánh giá.
+            @elseif (! auth()->user()->hasVerifiedEmail())
+                Bạn cần <a href="{{ route('verification.notice') }}" class="uom-link">xác minh email</a> trước khi bỏ phiếu.
+            @elseif (auth()->user()->isBanned())
+                Tài khoản của bạn đang bị khoá nên chưa bỏ phiếu được.
             @else
                 Bật/tắt từng tiêu chí. Không có phiếu phản đối: muốn phản biện, hãy viết “Chỉ ra lỗ hổng” bên dưới.
             @endif

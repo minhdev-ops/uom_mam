@@ -16,9 +16,9 @@ class DuplicateDetector
      */
     public function similar(Idea $idea, ?int $excludeId = null): Collection
     {
-        $searchText = $idea->search_text;
+        $searchText = $this->searchTextFor($idea);
 
-        if ($searchText === null || trim($searchText) === '') {
+        if (trim($searchText) === '') {
             return collect();
         }
 
@@ -38,10 +38,24 @@ class DuplicateDetector
     {
         $row = DB::selectOne(
             'SELECT similarity(?, ?) AS s',
-            [$child->search_text ?? '', $parent->search_text ?? '']
+            [$this->searchTextFor($child), $this->searchTextFor($parent)]
         );
 
         return (float) ($row->s ?? 0);
+    }
+
+    public function searchTextFor(Idea $idea): string
+    {
+        if (is_string($idea->search_text) && trim($idea->search_text) !== '') {
+            return $idea->search_text;
+        }
+
+        return app(ContentNormalizer::class)->normalize([
+            'title' => (string) $idea->title,
+            'problem' => (string) $idea->problem,
+            'solution' => (string) $idea->solution,
+            'audience' => (string) $idea->audience,
+        ])['search_text'];
     }
 
     public function sameAuthorRepost(Idea $idea): ?Idea

@@ -14,7 +14,7 @@
 @endpush
 
 @section('content')
-    <div class="mx-auto max-w-5xl">
+    <div class="mx-auto max-w-5xl" data-composer>
         <header class="mb-5">
             <p class="text-xs font-semibold uppercase tracking-wide text-berry-700">🌿 Bản Fork đang nháp</p>
             <h1 class="mt-1 text-2xl font-bold text-ink">Phát triển tiếp: {{ $parent->title }}</h1>
@@ -35,12 +35,13 @@
                 </div>
             </section>
 
-            <form method="POST" action="{{ route('ideas.update', $idea) }}" class="space-y-4 rounded-3xl border border-line bg-white p-5 shadow-soft">
+            <form id="forkContentForm" method="POST" action="{{ route('ideas.update', $idea) }}" data-autosave class="space-y-4 rounded-3xl border border-line bg-white p-5 shadow-soft">
                 @csrf
                 @method('PATCH')
                 <input type="hidden" name="lock_version" value="{{ $idea->lock_version }}">
 
                 <h2 class="text-xs font-bold uppercase tracking-wide text-sprout-700">Bản của bạn</h2>
+                <p class="text-xs text-ink-faint">Tự lưu sau 10 giây ngừng gõ. Sửa xong bấm “Xuất bản bản Fork” — hệ thống sẽ lưu trước rồi kiểm độ giống.</p>
 
                 <div>
                     <label for="title" class="mb-1.5 block text-sm font-semibold text-ink">Tiêu đề</label>
@@ -69,10 +70,11 @@
                 </div>
 
                 <x-ui.button type="submit" variant="secondary" size="md" class="w-full">Lưu thay đổi</x-ui.button>
+                <span data-save-status class="block text-center text-xs text-ink-faint" aria-live="polite"></span>
             </form>
         </div>
 
-        <form method="POST" action="{{ route('forks.publish', $idea) }}" class="mt-6 space-y-3 rounded-3xl border border-line bg-white p-5 shadow-soft sm:p-6">
+        <form method="POST" action="{{ route('forks.publish', $idea) }}" data-flush-form="forkContentForm" class="mt-6 space-y-3 rounded-3xl border border-line bg-white p-5 shadow-soft sm:p-6">
             @csrf
             <label for="change_summary" class="block text-sm font-semibold text-ink">Tôi thay đổi gì? <span class="text-coral-500">*</span></label>
             <p class="text-xs text-ink-faint">Từ 30 đến 300 ký tự. Nói rõ bạn sửa gì so với bản gốc.</p>

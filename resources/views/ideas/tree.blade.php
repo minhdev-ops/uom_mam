@@ -10,7 +10,7 @@
         ->keyBy('child_idea_id');
 
     $childrenByParent = $nodes->groupBy(fn ($node) => $forksByChild->get($node->id)?->parent_idea_id ?? 0);
-    $topNodes = $nodes->filter(fn ($node) => ! $forksByChild->has($node->id) || ! $nodeIds ? false : ! $nodes->contains('id', $forksByChild->get($node->id)?->parent_idea_id));
+    $topNodes = $nodes->filter(fn ($node) => ! $forksByChild->has($node->id) || ! in_array($forksByChild->get($node->id)->parent_idea_id, $nodeIds, true));
 @endphp
 
 @section('title', 'Cây Fork — '.($root->title ?? 'Ươm'))

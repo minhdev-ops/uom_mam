@@ -16,6 +16,7 @@
 
         <nav aria-label="Tài khoản" class="mb-5 flex flex-wrap gap-2">
             <a href="{{ route('profile.edit') }}" aria-current="page" class="inline-flex min-h-10 items-center rounded-2xl bg-ink px-4 py-2 text-sm font-semibold text-white shadow-soft">Hồ sơ</a>
+            <a href="{{ route('ideas.mine') }}" class="inline-flex min-h-10 items-center rounded-2xl border border-line bg-white px-4 py-2 text-sm font-semibold text-ink-soft hover:border-coral-200 hover:text-ink">Ý tưởng của tôi</a>
             <a href="{{ route('settings.edit') }}" class="inline-flex min-h-10 items-center rounded-2xl border border-line bg-white px-4 py-2 text-sm font-semibold text-ink-soft hover:border-coral-200 hover:text-ink">Cài đặt</a>
         </nav>
 

@@ -105,6 +105,25 @@
                     @endif
 
                     <div class="mt-2 flex flex-wrap items-center gap-3 text-xs">
+                        @auth
+                            @if ($comment->user_id !== $user->id && ! $comment->deleted_at)
+                                <details>
+                                    <summary class="cursor-pointer text-ink-faint">🚩 Báo cáo</summary>
+                                    <form method="POST" action="{{ route('reports.store') }}" class="mt-2 space-y-2 rounded-xl bg-paper-2 p-2">
+                                        @csrf
+                                        <input type="hidden" name="comment_id" value="{{ $comment->id }}">
+                                        <select name="reason" required aria-label="Lý do báo cáo bình luận" class="w-full rounded-lg border border-line bg-white px-2 py-1.5 text-xs">
+                                            <option value="">Lý do…</option>
+                                            <option value="Spam">Spam</option>
+                                            <option value="Nội dung xúc phạm">Nội dung xúc phạm</option>
+                                            <option value="Người khác phạm">Người khác phạm</option>
+                                            <option value="Khác">Khác</option>
+                                        </select>
+                                        <x-ui.button type="submit" variant="secondary" size="sm">Gửi báo cáo</x-ui.button>
+                                    </form>
+                                </details>
+                            @endif
+                        @endauth
                         @if ($canComment && ! $comment->deleted_at)
                             <details>
                                 <summary class="cursor-pointer text-coral-700">Trả lời</summary>
@@ -157,6 +176,43 @@
                                         <span class="font-semibold text-ink">{{ $reply->user?->displayName() ?? 'Người dùng đã xóa' }}</span>
                                         <time class="ml-auto text-ink-faint" datetime="{{ $reply->created_at?->toIso8601String() }}">{{ $reply->created_at?->diffForHumans(short: true) }}</time>
                                     </header>
+                                    @if ($user !== null && $reply->user_id === $user->id && ! $reply->deleted_at)
+                                        <details class="mt-1">
+                                            <summary class="cursor-pointer text-xs text-ink-faint">Sửa / xoá</summary>
+                                            <form method="POST" action="{{ route('comments.update', $reply) }}" class="mt-2 space-y-2">
+                                                @csrf
+                                                @method('PATCH')
+                                                <x-ui.textarea name="body" aria-label="Sửa nội dung trả lời" rows="2" required minlength="10" maxlength="2000">{{ $reply->body }}</x-ui.textarea>
+                                                <div class="flex flex-wrap gap-2">
+                                                    <x-ui.button type="submit" variant="secondary" size="sm">Lưu</x-ui.button>
+                                                </div>
+                                            </form>
+                                            <form method="POST" action="{{ route('comments.destroy', $reply) }}" class="mt-1" onsubmit="return confirm('Xoá trả lời này?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-xs text-ink-faint hover:text-coral-700">Xoá trả lời</button>
+                                            </form>
+                                        </details>
+                                    @endif
+                                    @auth
+                                        @if ($reply->user_id !== $user->id)
+                                            <details class="mt-1 text-xs">
+                                                <summary class="cursor-pointer text-ink-faint">🚩 Báo cáo</summary>
+                                                <form method="POST" action="{{ route('reports.store') }}" class="mt-2 space-y-2 rounded-xl bg-paper-2 p-2">
+                                                    @csrf
+                                                    <input type="hidden" name="comment_id" value="{{ $reply->id }}">
+                                                    <select name="reason" required aria-label="Lý do báo cáo trả lời" class="w-full rounded-lg border border-line bg-white px-2 py-1.5 text-xs">
+                                                        <option value="">Lý do…</option>
+                                                        <option value="Spam">Spam</option>
+                                                        <option value="Nội dung xúc phạm">Nội dung xúc phạm</option>
+                                                        <option value="Người khác phạm">Người khác phạm</option>
+                                                        <option value="Khác">Khác</option>
+                                                    </select>
+                                                    <x-ui.button type="submit" variant="secondary" size="sm">Gửi báo cáo</x-ui.button>
+                                                </form>
+                                            </details>
+                                        @endif
+                                    @endauth
                                     <div class="mt-1.5 text-sm leading-relaxed text-ink-soft uom-prose">
                                         @if ($reply->deleted_at)
                                             <em class="text-ink-faint">Bình luận đã xóa</em>

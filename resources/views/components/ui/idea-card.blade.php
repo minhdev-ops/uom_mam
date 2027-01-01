@@ -45,7 +45,7 @@
         <span class="inline-flex items-center gap-1" title="Khả thi">🛠️ {{ $idea->feasible_count }}</span>
         <span class="inline-flex items-center gap-1" title="Sẵn sàng trả tiền">💳 {{ $idea->pay_count }}</span>
 
-        <span class="inline-flex items-center gap-1" title="Bình luận">💬 {{ $idea->root_comments_count ?? $idea->comment_count }}</span>
+        <span class="inline-flex items-center gap-1" title="Bình luận">💬 {{ $idea->comment_count }}</span>
         <span class="inline-flex items-center gap-1" title="Fork">🌿 {{ $idea->fork_count }}</span>
 
         @if ($idea->published_at)

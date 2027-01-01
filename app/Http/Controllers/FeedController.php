@@ -20,11 +20,20 @@ class FeedController extends Controller
             ->take(3)
             ->values();
         $status = $request->string('status')->toString();
+        $q = trim($request->string('q')->toString());
+        if (mb_strlen($q) > 80) {
+            $q = mb_substr($q, 0, 80);
+        }
 
         $query = Idea::query()
             ->visibleInFeed()
             ->with(['author', 'tags'])
             ->withCount('visibleRootComments as root_comments_count');
+
+        if ($q !== '') {
+            $like = '%'.str_replace(['%', '_'], ['\%', '\_'], \Illuminate\Support\Str::ascii(mb_strtolower($q))).'%';
+            $query->whereRaw('search_text ILIKE ?', [$like]);
+        }
 
         if ($tagSlugs->isNotEmpty()) {
             $query->whereHas('tags', fn ($q) => $q->whereIn('slug', $tagSlugs->all()));
@@ -70,6 +79,7 @@ class FeedController extends Controller
             'sort' => $sort,
             'tagSlugs' => $tagSlugs,
             'status' => $status,
+            'q' => $q,
             'allTags' => Tag::where('is_active', true)->orderBy('name')->get(),
         ]);
     }

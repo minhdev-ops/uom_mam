@@ -57,15 +57,17 @@ function composer(root) {
     if (root.dataset.bound === '1') return;
     root.dataset.bound = '1';
 
-    const form = root.querySelector('[data-autosave]');
-    if (!form) return;
-
-    const status = root.querySelector('[data-save-status]');
+    const form = root.querySelector('[data-autosave]') ?? root.closest('form') ?? root.querySelector('form');
+    const status = root.querySelector('[data-save-status]') ?? document.querySelector('[data-save-status]');
     const conflict = root.querySelector('[data-conflict]');
-    const lockInput = form.querySelector('input[name="lock_version"]');
+    const lockInput = form?.querySelector('input[name="lock_version"]');
     let timer = null;
+    let dirty = false;
 
     const save = async () => {
+        if (!form || !form.hasAttribute('data-autosave')) return true;
+        clearTimeout(timer);
+        dirty = false;
         if (status) status.textContent = 'Đang lưu…';
         try {
             const payload = new FormData(form);
@@ -77,8 +79,9 @@ function composer(root) {
             });
 
             if (!response.headers.get('content-type')?.includes('application/json')) {
-                if (status) status.textContent = 'Chưa lưu được — tải lại trang thử nhé.';
-                return;
+                dirty = true;
+                if (status) status.textContent = 'Chưa lưu được — thử lại nhé.';
+                return false;
             }
 
             if (response.status === 409) {
@@ -86,37 +89,47 @@ function composer(root) {
                 if (conflict) conflict.hidden = false;
                 if (lockInput && data.lock_version) lockInput.value = String(data.lock_version);
                 if (status) status.textContent = 'Có thay đổi ở nơi khác.';
-                return;
+                return false;
             }
 
             const data = await response.json().catch(() => ({}));
             if (!response.ok) {
-                if (status) status.textContent = data.message ?? 'Chưa lưu được.';
-                return;
+                dirty = true;
+                const message = data.message ?? Object.values(data.errors ?? {}).flat()[0] ?? 'Chưa lưu được.';
+                if (status) status.textContent = message;
+                return false;
             }
 
             if (lockInput && data.lock_version) lockInput.value = String(data.lock_version);
             if (status) status.textContent = 'Đã lưu lúc ' + new Date().toLocaleTimeString('vi-VN');
             if (conflict) conflict.hidden = true;
+            return true;
         } catch (error) {
+            dirty = true;
             if (status) status.textContent = 'Mất kết nối. Nội dung vẫn được giữ trên máy.';
+            return false;
         }
     };
 
-    form.querySelectorAll('textarea, input[type="text"], input[type="url"]').forEach((field) => {
-        field.addEventListener('input', () => {
-            clearTimeout(timer);
-            if (status) status.textContent = 'Đang chờ lưu…';
-            timer = setTimeout(save, 10000);
-        });
-    });
-
-    root.querySelector('[data-save-now]')?.addEventListener('click', () => {
+    const schedule = () => {
+        dirty = true;
         clearTimeout(timer);
-        save();
-    });
+        if (status) status.textContent = 'Đang chờ lưu…';
+        timer = setTimeout(save, 10000);
+    };
 
-    form.querySelectorAll('[data-counter]').forEach((counter) => {
+    if (form) {
+        form.querySelectorAll('textarea, input[type="text"], input[type="url"]').forEach((field) => {
+            field.addEventListener('input', schedule);
+        });
+        form.querySelectorAll('input[type="checkbox"], input[type="radio"]').forEach((field) => {
+            field.addEventListener('change', schedule);
+        });
+    }
+
+    root.querySelector('[data-save-now]')?.addEventListener('click', () => save());
+
+    form?.querySelectorAll('[data-counter]').forEach((counter) => {
         const field = form.querySelector(`[name="${counter.dataset.counter}"]`);
         if (!field) return;
         const max = Number(counter.dataset.max);
@@ -147,11 +160,48 @@ function composer(root) {
         field.addEventListener('input', update);
         update();
     });
+
+    form?.querySelectorAll('input[type="checkbox"][name="tag_ids[]"]').forEach((box) => {
+        box.addEventListener('change', () => {
+            const boxes = [...form.querySelectorAll('input[type="checkbox"][name="tag_ids[]"]')];
+            const checked = boxes.filter((b) => b.checked);
+            boxes.forEach((b) => { b.disabled = !b.checked && checked.length >= 3; });
+        });
+    });
+
+    root._flushSave = save;
+}
+
+function flushBeforeSubmit() {
+    document.querySelectorAll('form[data-flush-form]').forEach((publishForm) => {
+        if (publishForm.dataset.bound === '1') return;
+        publishForm.dataset.bound = '1';
+        publishForm.addEventListener('submit', async (event) => {
+            if (publishForm.dataset.flushing === '1') return;
+            const source = document.getElementById(publishForm.dataset.flushForm);
+            const composerRoot = source?.closest('[data-composer]') ?? document.querySelector('[data-composer]');
+            if (!source || !composerRoot || typeof composerRoot._flushSave !== 'function') return;
+            event.preventDefault();
+            publishForm.dataset.flushing = '1';
+            const ok = await composerRoot._flushSave();
+            if (!ok) {
+                publishForm.dataset.flushing = '0';
+                return;
+            }
+            if (typeof publishForm.onsubmit === 'function' && publishForm.onsubmit() === false) {
+                publishForm.dataset.flushing = '0';
+                return;
+            }
+            publishForm.dataset.flushing = '2';
+            publishForm.submit();
+        });
+    });
 }
 
 function boot() {
     document.querySelectorAll('[data-vote-box]').forEach(voteBox);
     document.querySelectorAll('[data-composer]').forEach(composer);
+    flushBeforeSubmit();
 }
 
 if (document.readyState === 'loading') {

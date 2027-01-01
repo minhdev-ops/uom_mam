@@ -36,6 +36,7 @@ class ModerationService
         }
 
         $this->assertTargetVisible($ideaId, $commentId, $showcaseId);
+        $this->assertNotOwnContent($reporter, $ideaId, $commentId, $showcaseId);
 
         try {
             $report = Report::create([
@@ -57,6 +58,21 @@ class ModerationService
         $this->maybeAutoHide($report);
 
         return $report;
+    }
+
+    private function assertNotOwnContent(User $reporter, ?int $ideaId, ?int $commentId, ?int $showcaseId): void
+    {
+        if ($ideaId !== null && Idea::whereKey($ideaId)->value('author_id') === $reporter->id) {
+            throw new DomainException('Bạn không thể báo cáo ý tưởng của chính mình.');
+        }
+
+        if ($commentId !== null && Comment::whereKey($commentId)->value('user_id') === $reporter->id) {
+            throw new DomainException('Bạn không thể báo cáo bình luận của chính mình.');
+        }
+
+        if ($showcaseId !== null && \App\Models\Showcase::whereKey($showcaseId)->value('author_id') === $reporter->id) {
+            throw new DomainException('Bạn không thể báo cáo sản phẩm của chính mình.');
+        }
     }
 
     private function assertTargetVisible(?int $ideaId, ?int $commentId, ?int $showcaseId): void

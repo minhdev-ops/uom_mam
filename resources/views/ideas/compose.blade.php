@@ -64,7 +64,7 @@
             @php $lockedForReview = $idea->state === \App\Enums\IdeaState::Pending; @endphp
 
             <div data-composer>
-                <form method="POST" action="{{ route('ideas.update', $idea) }}" @unless ($lockedForReview) data-autosave @endunless class="space-y-4 rounded-3xl border border-line bg-white p-5 shadow-soft sm:p-6">
+                <form id="composerForm" method="POST" action="{{ route('ideas.update', $idea) }}" @unless ($lockedForReview) data-autosave @endunless class="space-y-4 rounded-3xl border border-line bg-white p-5 shadow-soft sm:p-6">
                     @csrf
                     @method('PATCH')
                     <input type="hidden" name="lock_version" value="{{ $idea->lock_version }}">
@@ -158,7 +158,7 @@
                             <x-ui.button type="submit" variant="ghost" size="sm" class="text-coral-700">Xoá nháp</x-ui.button>
                         </form>
 
-                        <form method="POST" action="{{ route('ideas.publish', $idea) }}" onsubmit="return confirm('Gửi bài cho kiểm duyệt viên duyệt đăng lên Ươm? Khi đang chờ duyệt bạn chưa sửa được.')">
+                        <form method="POST" action="{{ route('ideas.publish', $idea) }}" data-flush-form="composerForm" onsubmit="return confirm('Gửi bài cho kiểm duyệt viên duyệt đăng lên Ươm? Khi đang chờ duyệt bạn chưa sửa được.')">
                             @csrf
                             <x-ui.button type="submit" variant="primary" size="md">📨 Gửi duyệt</x-ui.button>
                         </form>

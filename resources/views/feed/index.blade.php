@@ -3,14 +3,17 @@
 @section('title', 'Ươm — Nơi ý tưởng thô được nảy mầm')
 
 @php
+    $q = $q ?? '';
+
     $activeParams = array_filter([
         'sort' => $sort !== 'newest' ? $sort : null,
         'status' => $status ?: null,
         'tags' => $tagSlugs->isNotEmpty() ? $tagSlugs->implode(',') : null,
         'all_time' => request()->boolean('all_time') ? 1 : null,
+        'q' => $q !== '' ? $q : null,
     ], fn ($value) => $value !== null);
 
-    $hasFilters = $tagSlugs->isNotEmpty() || $status !== '' || $sort !== 'newest' || request()->boolean('all_time');
+    $hasFilters = $tagSlugs->isNotEmpty() || $status !== '' || $sort !== 'newest' || request()->boolean('all_time') || $q !== '';
 
     $toggleTag = function (string $slug) use ($tagSlugs, $activeParams) {
         $slugs = $tagSlugs->all();
@@ -85,6 +88,14 @@
 
     <section aria-label="Bộ lọc" class="mt-4 rounded-3xl border border-line bg-white p-4 shadow-soft">
         <div class="space-y-3">
+            <form method="GET" action="{{ route('feed') }}" role="search" class="flex flex-wrap items-center gap-2">
+                @foreach (array_filter(['sort' => $sort !== 'newest' ? $sort : null, 'status' => $status ?: null, 'tags' => $tagSlugs->isNotEmpty() ? $tagSlugs->implode(',') : null]) as $k => $v)
+                    <input type="hidden" name="{{ $k }}" value="{{ $v }}">
+                @endforeach
+                <label for="feed-q" class="sr-only">Tìm ý tưởng</label>
+                <input id="feed-q" name="q" type="search" value="{{ $q }}" maxlength="80" placeholder="Tìm theo tiêu đề, vấn đề, giải pháp…" class="min-h-10 min-w-0 flex-1 rounded-2xl border border-line bg-paper-2 px-4 text-sm focus:border-coral-300">
+                <x-ui.button type="submit" variant="secondary" size="md">🔍 Tìm</x-ui.button>
+            </form>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="mr-1 text-xs font-semibold uppercase tracking-wide text-ink-faint">Lĩnh vực</span>
                 @foreach ($allTags as $tag)

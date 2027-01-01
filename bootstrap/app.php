@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'phone.verified' => \App\Http\Middleware\EnsurePhoneVerified::class,
+            'verified' => \App\Http\Middleware\EnsureEmailIsVerifiedVi::class,
         ]);
 
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);

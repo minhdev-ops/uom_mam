@@ -14,7 +14,11 @@
             </p>
 
             <div class="mt-6 flex flex-wrap justify-center gap-2">
-                <x-ui.button :href="route('showcases.create')" variant="primary" size="lg">🚀 Trưng bày sản phẩm của tôi</x-ui.button>
+                @auth
+                    <x-ui.button :href="route('showcases.create')" variant="primary" size="lg">🚀 Trưng bày sản phẩm của tôi</x-ui.button>
+                @else
+                    <x-ui.button :href="route('login')" variant="primary" size="lg">🚀 Đăng nhập để trưng bày</x-ui.button>
+                @endauth
             </div>
         </div>
     </section>

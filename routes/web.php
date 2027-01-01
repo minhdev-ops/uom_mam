@@ -32,6 +32,7 @@ Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
     Route::post('/phone/send', [PhoneVerificationController::class, 'send'])->withoutMiddleware('phone.verified')->name('phone.send');
     Route::post('/phone/verify', [PhoneVerificationController::class, 'verify'])->withoutMiddleware('phone.verified')->name('phone.verify');
 
+    Route::get('/toi/ideas', [\App\Http\Controllers\MyIdeasController::class, 'index'])->name('ideas.mine');
     Route::get('/ideas/create', [IdeaController::class, 'create'])->name('ideas.create');
     Route::post('/ideas', [IdeaController::class, 'store'])->name('ideas.store');
     Route::get('/ideas/{idea}/edit', [IdeaController::class, 'edit'])->name('ideas.edit');

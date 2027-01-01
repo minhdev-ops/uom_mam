@@ -53,7 +53,7 @@
                             <summary class="cursor-pointer text-sm text-coral-700">Trả về nháp cho tác giả sửa…</summary>
                             <form method="POST" action="{{ route('mod.ideas.reject', $pendingIdea) }}" class="mt-2 flex flex-wrap items-end gap-2">
                                 @csrf
-                                <input name="reason" aria-label="Lý do kiểm duyệt" required minlength="5" maxlength="255" placeholder="Lý do trả bài (bắt buộc, tác giả sẽ thấy)" class="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-sm">
+                                <label class="min-w-0 flex-1 text-xs font-medium text-ink-soft">Lý do trả bài (tác giả sẽ thấy)<input name="reason" required minlength="5" maxlength="255" placeholder="Ví dụ: Thiếu số liệu người dùng, bổ sung thêm" class="mt-1 w-full rounded-xl border border-line px-3 py-2 text-sm"></label>
                                 <x-ui.button type="submit" variant="secondary" size="sm">Trả về nháp</x-ui.button>
                             </form>
                         </details>

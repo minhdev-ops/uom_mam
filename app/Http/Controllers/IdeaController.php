@@ -151,9 +151,13 @@ class IdeaController extends Controller
         return redirect()->route('ideas.edit', $idea)->with('status', 'Đã tạo bản nháp. Viết tiếp nội dung nhé!');
     }
 
-    public function edit(Request $request, Idea $idea): View
+    public function edit(Request $request, Idea $idea): View|RedirectResponse
     {
         abort_unless(Gate::allows('update', $idea), 403);
+
+        if ($idea->fork !== null) {
+            return redirect()->route('forks.edit', $idea);
+        }
 
         return view('ideas.compose', [
             'idea' => $idea->load('tags'),
@@ -209,12 +213,22 @@ class IdeaController extends Controller
             return response()->json(['saved_at' => now()->toIso8601String(), 'lock_version' => $idea->refresh()->lock_version]);
         }
 
+        if ($idea->fork()->exists()) {
+            return redirect()->route('forks.edit', $idea)->with('status', 'Đã lưu nội dung bản Fork.');
+        }
+
         return redirect()->route('ideas.edit', $idea)->with('status', 'Đã lưu nội dung.');
     }
 
     public function publish(Request $request, Idea $idea, PublishIdea $publish): RedirectResponse
     {
         abort_unless(Gate::allows('publish', $idea), 403);
+
+        if ($idea->fork()->exists()) {
+            return redirect()->route('forks.edit', $idea)->withErrors([
+                'change_summary' => 'Bản Fork cần ghi rõ “Tôi thay đổi gì” ở trang Fork trước khi xuất bản.',
+            ]);
+        }
 
         try {
             $result = $publish($idea, $request->user());

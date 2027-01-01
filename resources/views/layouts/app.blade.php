@@ -41,7 +41,7 @@
 
             <nav aria-label="Điều hướng chính" class="ml-auto flex items-center gap-1 sm:gap-2">
                 <a href="{{ route('feed') }}" class="hidden rounded-xl px-3 py-2 text-sm font-medium text-ink-soft hover:bg-coral-50 hover:text-ink sm:inline-flex">Khám phá</a>
-                <a href="{{ route('showcases.index') }}" class="hidden rounded-xl px-3 py-2 text-sm font-medium text-ink-soft hover:bg-coral-50 hover:text-ink sm:inline-flex">Trưng bày</a>
+                <a href="{{ route('showcases.index') }}" class="rounded-xl px-2.5 py-2 text-sm font-medium text-ink-soft hover:bg-coral-50 hover:text-ink sm:px-3">Trưng bày</a>
 
                 @auth
                     <a href="{{ route('ideas.create') }}" aria-label="Đăng ý tưởng" class="inline-flex min-h-10 items-center gap-1.5 rounded-2xl bg-coral-600 px-3.5 py-2 text-sm font-semibold text-white shadow-soft transition hover:bg-coral-700 active:scale-[0.98]">
@@ -65,6 +65,7 @@
                         <div class="absolute right-0 z-50 mt-2 w-56 rounded-2xl border border-line bg-white p-2 shadow-pop">
                             <div class="px-3 py-2 text-xs text-ink-faint">{{ '@'.auth()->user()->username }} · {{ auth()->user()->role->label() }}</div>
                             <a href="{{ route('showcases.index') }}" class="block rounded-xl px-3 py-2 text-sm hover:bg-coral-50 sm:hidden">🎨 Trưng bày</a>
+                            <a href="{{ route('ideas.mine') }}" class="block rounded-xl px-3 py-2 text-sm hover:bg-coral-50">🌱 Ý tưởng của tôi</a>
                             <a href="{{ route('profile.edit') }}" class="block rounded-xl px-3 py-2 text-sm hover:bg-coral-50">👤 Hồ sơ của tôi</a>
                             <a href="{{ route('settings.edit') }}" class="block rounded-xl px-3 py-2 text-sm hover:bg-coral-50">⚙️ Cài đặt</a>
                             @if (auth()->user()->isStaff())
@@ -96,6 +97,14 @@
         </div>
 
         <div class="uom-container relative">
+            @auth
+                @if (! auth()->user()->hasVerifiedEmail())
+                    <div class="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-butter-100 bg-butter-50 px-4 py-3 text-sm text-butter-700" role="alert">
+                        <span>✉️ Tài khoản chưa xác minh email. Mở link trong email để bỏ phiếu, bình luận và đăng ý tưởng.</span>
+                        <a href="{{ route('verification.notice') }}" class="uom-link font-semibold">Xác minh / gửi lại email →</a>
+                    </div>
+                @endif
+            @endauth
             @if (session('status'))
                 <x-ui.alert variant="success" class="mb-5">{{ session('status') }}</x-ui.alert>
             @endif
@@ -115,7 +124,17 @@
     </main>
 
     <footer class="mt-10 border-t border-line/80 py-6 text-center text-xs text-ink-faint">
-        <div class="uom-container">
+        <div class="uom-container space-y-2">
+            <nav aria-label="Chân trang" class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
+                <a class="uom-link" href="{{ route('feed') }}">Khám phá</a>
+                <a class="uom-link" href="{{ route('showcases.index') }}">Trưng bày</a>
+                @auth
+                    <a class="uom-link" href="{{ route('ideas.mine') }}">Ý tưởng của tôi</a>
+                @else
+                    <a class="uom-link" href="{{ route('login') }}">Đăng nhập</a>
+                    <a class="uom-link" href="{{ route('register') }}">Tham gia</a>
+                @endauth
+            </nav>
             <p>🌱 Ươm — đăng ý tưởng thô, đánh giá theo nhu cầu thật, phản biện và Fork thành phiên bản tốt hơn.</p>
         </div>
     </footer>

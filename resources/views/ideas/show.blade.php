@@ -43,6 +43,12 @@
         </x-ui.alert>
     @endif
 
+    @if ($idea->state === \App\Enums\IdeaState::Pending)
+        <x-ui.alert variant="warning" class="mb-5">
+            ⏳ <strong>Bài đang chờ kiểm duyệt viên duyệt</strong> — chưa hiện trên Ươm và chưa sửa được. Bạn sẽ thấy lý do ở trang sửa nếu bài bị trả về.
+        </x-ui.alert>
+    @endif
+
     @if ($fork && $fork->parent)
         <nav aria-label="Tổ tiên" class="mb-4 rounded-2xl border border-berry-100 bg-berry-50 px-4 py-3 text-sm text-berry-700">
             <p>
@@ -94,6 +100,9 @@
                 <h1 class="mt-3 text-2xl font-bold leading-snug text-ink sm:text-3xl">{{ $idea->title }}</h1>
 
                 <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-ink-faint">
+                    @if ($idea->state === \App\Enums\IdeaState::Pending)
+                        <x-ui.badge color="warning">⏳ Chờ duyệt</x-ui.badge>
+                    @endif
                     <span class="inline-flex items-center gap-2">
                         <x-ui.avatar :name="$idea->authorLabel()" size="sm" />
                         <span class="font-medium text-ink-soft">{{ $idea->authorLabel() }}</span>
@@ -108,14 +117,14 @@
                             <span class="min-w-0 truncate text-xs text-ink-faint" title="{{ $idea->author->bio }}">“{{ $idea->author->bio }}”</span>
                         @endif
                     @endunless
-                    @if ($idea->published_at)
+                    @if ($idea->published_at && $idea->state === \App\Enums\IdeaState::Published)
                         <time datetime="{{ $idea->published_at->toIso8601String() }}">đăng {{ $idea->published_at->diffForHumans() }}</time>
                     @endif
                 </div>
 
-                @if ($canEdit)
+                @if ($canEdit && $idea->state !== \App\Enums\IdeaState::Pending)
                     <div class="mt-4 flex flex-wrap gap-2">
-                        <x-ui.button :href="route('ideas.edit', $idea)" variant="secondary" size="sm">✏️ Sửa</x-ui.button>
+                        <x-ui.button :href="$idea->fork ? route('forks.edit', $idea) : route('ideas.edit', $idea)" variant="secondary" size="sm">✏️ Sửa</x-ui.button>
                         <form method="POST" action="{{ route('ideas.destroy', $idea) }}" onsubmit="return confirm('Gỡ bài này khỏi Ươm? Cây Fork vẫn được giữ nguyên.')">
                             @csrf
                             @method('DELETE')
@@ -159,7 +168,7 @@
                 </p>
             @endif
 
-            @if ($isOwner)
+            @if ($isOwner && $idea->state === \App\Enums\IdeaState::Published)
                 <section class="rounded-3xl border border-line bg-white p-5 shadow-soft sm:p-6" aria-label="Đổi tiến độ">
                     <h2 class="text-sm font-bold text-ink">Tiến độ của bạn</h2>
                     <p class="mt-1 text-xs text-ink-faint">Chọn trạng thái mới. Chỉ chủ bài mới đổi được tiến độ.</p>
